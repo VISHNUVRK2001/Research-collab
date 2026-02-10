@@ -7,7 +7,7 @@ const cors = require('cors');
 dotenv.config();
 
 const app = express();
-const PORT = process.env.EXPRESS_PORT || 5000;
+const PORT = process.env.EXPRESS_PORT || 8080;
 const MONGO_URI = process.env.MONGO_URI;
 
 // 2. Middleware
