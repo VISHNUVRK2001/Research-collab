@@ -3,11 +3,11 @@ const mongoose = require('mongoose');
 const dotenv = require('dotenv');
 const cors = require('cors');
 
-// 1. Load env variables
+
 dotenv.config();
 
 const app = express();
-const PORT = process.env.EXPRESS_PORT || 800;
+const PORT = process.env.EXPRESS_PORT || 8080;
 const MONGO_URI = process.env.MONGO_URI;
 
 // 2. Middleware
