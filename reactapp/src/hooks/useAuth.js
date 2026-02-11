@@ -57,6 +57,7 @@ const useAuth = () => {
       navigate('/login');
       return true;
     } catch (err) {
+      console.log(err);
       const message = err.response?.data?.message || 'Failed to signup.';
       setError(message);
       toast.error(message);
