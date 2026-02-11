@@ -127,7 +127,7 @@ const Signup = () => {
               >
                 <option value="">Select Role</option>
                 <option value="mentor">Mentor</option>
-                <option value="mentee">Mentee</option>
+                <option value="researcher">Researcher</option>
               </select>
               <div className="absolute right-0 top-5 pointer-events-none text-gray-400">
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7"></path></svg>
