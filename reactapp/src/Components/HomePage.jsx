@@ -1,10 +1,8 @@
 import React from 'react';
-import MentorNavbar from '../MentorComponents/MentorNavbar';
 
 const HomePage = () => {
   return (
     <div className="min-h-screen bg-gray-50 flex flex-col font-sans">
-      <MentorNavbar />
 
       {/* Hero Section */}
       <div className="relative w-full h-[550px] flex flex-col items-center">
