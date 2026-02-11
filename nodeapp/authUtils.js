@@ -3,7 +3,7 @@ const User = require('./models/userModel');
 
 const generateToken = (userId, role) => {
     return jwt.sign({ id: userId, role }, 'asdfghjkl', {
-        expiresIn: '1h'
+        expiresIn: '1d'
     });
 };
 
