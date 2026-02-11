@@ -15,7 +15,7 @@ function App() {
           <Route path="/login" element={<Login />} />
           <Route path="/signup" element={<Signup />} />
           <Route path="/" element={<Navbar />}>
-            <Route path="" element={<Navigate to="/login" />} />
+            <Route path="" element={<Navigate to="/home" />} />
             <Route path="home" element={<HomePage />} />
           </Route>
           {/* Redirect to login page by default */}
