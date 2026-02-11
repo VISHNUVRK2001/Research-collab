@@ -2,6 +2,7 @@ const express = require('express');
 const mongoose = require('mongoose');
 const dotenv = require('dotenv');
 const cors = require('cors');
+const userRouter = require('./routers/userRouter');
 
 
 dotenv.config();
@@ -34,6 +35,7 @@ const connectDB = async () => {
 };
 
 app.get('/', (req, res) => res.send('Server Running!'));
+app.use('/user', userRouter);
 
 // 5. Run it
 connectDB().then(() => {
