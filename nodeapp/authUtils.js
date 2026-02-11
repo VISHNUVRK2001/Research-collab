@@ -2,8 +2,8 @@ const jwt = require('jsonwebtoken');
 const User = require('./models/userModel');
 
 const generateToken = (userId, role) => {
-    return jwt.sign({ id: userId, role }, 'asdfghjkl', {
-        expiresIn: '1h'
+    return jwt.sign({ id: userId, role }, process.env.JWT_SECRET, {
+        expiresIn: '24h'
     });
 };
 
@@ -16,7 +16,7 @@ const validateToken = async (req, res, next) => {
     }
 
     try {
-        const decoded = jwt.verify(token, 'asdfghjkl');
+        const decoded = jwt.verify(token,  process.env.JWT_SECRET);
         const user = await User.findById(decoded.id).select('-password');
 
         if (!user) {
