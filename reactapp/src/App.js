@@ -1,5 +1,5 @@
 import React from 'react';
-import './index.css'; // This link is crucial
+import './index.css'; 
 import Signup from './Components/Signup';
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 

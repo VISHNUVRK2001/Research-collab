@@ -1,164 +1,155 @@
 import React, { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useNavigate, Link } from 'react-router-dom';
+import useAuth from '../hooks/useAuth';
 
 const Signup = () => {
-  const [isSuccessOpen, setIsSuccessOpen] = useState(false);
+  const [showSuccessModal, setShowSuccessModal] = useState(false);
+  const { register, handleSubmit, watch, formState: { errors } } = useForm();
+  const { signup, error: authError } = useAuth();
   const navigate = useNavigate();
 
-  const {
-    register,
-    handleSubmit,
-    watch,
-    formState: { errors },
-  } = useForm({ mode: "onChange" });
+  const password = watch('password');
 
-  const password = watch("password");
-
-  const onSubmit = (data) => {
-    console.log("Form Data:", data);
-    setIsSuccessOpen(true); // Show the "User Registration is Successful!" popup
+  const onSubmit = async (data) => {
+    await signup(data.username, data.email, data.mobile, data.password, data.role);
+    if (!authError) {
+      setShowSuccessModal(true);
+    }
   };
 
-  const handleOkClick = () => {
-    setIsSuccessOpen(false);
-    navigate('/login'); // Redirect to login page as per your SRS
+  const handleModalClose = () => {
+    setShowSuccessModal(false);
+    navigate('/login');
   };
 
   return (
-    <div className="min-h-screen bg-gray-100 flex items-center justify-center p-4">
-      {/* Main Card */}
-      <div className="flex flex-col md:flex-row w-full max-w-4xl bg-white rounded-xl shadow-2xl overflow-hidden min-h-[580px]">
-        
-        {/* Left Side: Gradient Banner (Matching Image 1) */}
-        <div className="w-full md:w-5/12 bg-gradient-to-br from-[#4dd0e1] via-[#6366f1] to-[#a855f7] p-10 flex flex-col justify-center text-white">
+    <div className="relative min-h-screen bg-gray-50 flex items-center justify-center p-4">
+
+      {showSuccessModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50 backdrop-blur-sm p-4">
+
+          <div className="bg-white rounded-xl shadow-2xl p-8 max-w-sm w-full transform transition-all scale-100 animate-in fade-in zoom-in duration-300">
+            
+            <div className="flex flex-col items-center text-center">
+
+              <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mb-4">
+                <svg className="w-8 h-8 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="3" d="M5 13l4 4L19 7" />
+                </svg>
+              </div>
+
+              <h3 className="text-2xl font-bold text-gray-800 mb-2">Success!</h3>
+              <p className="text-gray-600 mb-6">
+                User Registration is Successful! You can now log in to your account.
+              </p>
+
+              <button onClick={handleModalClose}
+                className="w-full bg-[#7E57C2] hover:bg-[#6A49AD] text-white font-bold py-3 rounded-lg shadow-md transition-colors">
+                Okay
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      <div className="flex flex-col md:flex-row w-full max-w-4xl bg-white rounded-2xl shadow-2xl overflow-hidden min-h-[600px]">
+
+
+        <div className="w-full md:w-1/2 bg-gradient-to-br from-[#4ECDC4] via-[#5562AD] to-[#7B61FF] p-12 flex flex-col justify-center text-white">
           <h1 className="text-4xl font-bold mb-6">ResearchCollab</h1>
           <p className="text-lg leading-relaxed opacity-90">
             Collaborate on meaningful research — join as a mentor or researcher and contribute to innovation.
           </p>
         </div>
 
-        {/* Right Side: Signup Form */}
-        <div className="w-full md:w-7/12 p-8 md:p-12 flex flex-col justify-center bg-white">
-          <h2 className="text-2xl font-semibold text-center text-gray-800 mb-8">Signup</h2>
 
-          <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-            {/* User Name */}
+        <div className="w-full md:w-1/2 p-8 md:p-12 flex flex-col justify-center">
+          <h2 className="text-3xl font-semibold text-gray-800 text-center mb-8">Signup</h2>
+
+          <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
             <div className="relative">
               <input
                 type="text"
                 placeholder="User Name"
-                className={`w-full border-b-2 py-2 outline-none transition-colors text-sm ${errors.userName ? 'border-red-500' : 'border-gray-200 focus:border-brand-purple'}`}
-                {...register("userName", { required: "User Name is required" })}
+                className="w-full border-b border-gray-300 py-2 focus:outline-none focus:border-purple-500 transition-colors placeholder-gray-400"
+                {...register('username', { required: 'User Name is required' })}
               />
-              {errors.userName && <p className="text-red-500 text-[10px] mt-1">{errors.userName.message}</p>}
+              {errors.username && <p className="text-red-500 text-[10px] absolute">{errors.username.message}</p>}
             </div>
 
-            {/* Email */}
             <div className="relative">
               <input
                 type="email"
                 placeholder="Email"
-                className={`w-full border-b-2 py-2 outline-none transition-colors text-sm ${errors.email ? 'border-red-500' : 'border-gray-200 focus:border-brand-purple'}`}
-                {...register("email", { 
-                  required: "Email is required",
-                  pattern: {
-                    value: /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i,
-                    message: "Please enter a valid email"
-                  }
-                })}
-              />
-              {errors.email && <p className="text-red-500 text-[10px] mt-1">{errors.email.message}</p>}
+                className="w-full border-b border-gray-300 py-2 focus:outline-none focus:border-purple-500 transition-colors placeholder-gray-400"
+                {...register('email', { required: 'Email is required' })} />
+              {errors.email && <p className="text-red-500 text-[10px] absolute">{errors.email.message}</p>}
             </div>
 
-            {/* Mobile Number */}
             <div className="relative">
               <input
                 type="text"
                 placeholder="Mobile Number"
-                className={`w-full border-b-2 py-2 outline-none transition-colors text-sm ${errors.mobile ? 'border-red-500' : 'border-gray-200 focus:border-brand-purple'}`}
-                {...register("mobile", { 
-                  required: "Mobile Number is required",
-                  pattern: {
-                    value: /^[0-9]{10}$/,
-                    message: "Mobile number must be 10 digits"
-                  }
-                })}
+                className="w-full border-b border-gray-300 py-2 focus:outline-none focus:border-purple-500 transition-colors placeholder-gray-400"
+                {...register('mobile', { required: 'Mobile Number is required' })}
               />
-              {errors.mobile && <p className="text-red-500 text-[10px] mt-1">{errors.mobile.message}</p>}
+              {errors.mobile && <p className="text-red-500 text-[10px] absolute">{errors.mobile.message}</p>}
             </div>
 
-            {/* Password */}
             <div className="relative">
               <input
                 type="password"
                 placeholder="Password"
-                className={`w-full border-b-2 py-2 outline-none transition-colors text-sm ${errors.password ? 'border-red-500' : 'border-gray-200 focus:border-brand-purple'}`}
-                {...register("password", { 
-                  required: "Password is required",
-                  minLength: { value: 6, message: "Password must be at least 6 characters" }
-                })}
+                className="w-full border-b border-gray-300 py-2 focus:outline-none focus:border-purple-500 transition-colors placeholder-gray-400"
+                {...register('password', { required: 'Password is required' })}
               />
-              {errors.password && <p className="text-red-500 text-[10px] mt-1">{errors.password.message}</p>}
+              {errors.password && <p className="text-red-500 text-[10px] absolute">{errors.password.message}</p>}
             </div>
 
-            {/* Confirm Password */}
             <div className="relative">
               <input
                 type="password"
                 placeholder="Confirm Password"
-                className={`w-full border-b-2 py-2 outline-none transition-colors text-sm ${errors.confirmPassword ? 'border-red-500' : 'border-gray-200 focus:border-brand-purple'}`}
-                {...register("confirmPassword", { 
-                  required: "Confirm Password is required",
-                  validate: value => value === password || "Passwords do not match"
+                className="w-full border-b border-gray-300 py-2 focus:outline-none focus:border-purple-500 transition-colors placeholder-gray-400"
+                {...register('confirmPassword', {
+                  required: 'Required',
+                  validate: v => v === password || 'No match'
                 })}
               />
-              {errors.confirmPassword && <p className="text-red-500 text-[10px] mt-1">{errors.confirmPassword.message}</p>}
+              {errors.confirmPassword && <p className="text-red-500 text-[10px] absolute">{errors.confirmPassword.message}</p>}
             </div>
 
-            {/* Role Select */}
-            <div className="relative">
+            <div className="relative pt-2">
               <select
-                className="w-full border-b-2 py-2 outline-none border-gray-200 focus:border-brand-purple bg-transparent text-gray-500 text-sm appearance-none"
-                {...register("role", { required: "Please select a role" })}
+                className="w-full border-b border-gray-300 py-2 bg-transparent focus:outline-none focus:border-purple-500 transition-colors text-gray-500 appearance-none"
+                {...register('role', { required: 'Select Role is required' })}
               >
                 <option value="">Select Role</option>
-                <option value="researcher">Researcher</option>
                 <option value="mentor">Mentor</option>
+                <option value="mentee">Mentee</option>
               </select>
-              <div className="absolute right-0 top-3 pointer-events-none text-gray-400">▼</div>
+              <div className="absolute right-0 top-5 pointer-events-none text-gray-400">
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7"></path></svg>
+              </div>
             </div>
 
-            {/* Submit Button */}
             <button
               type="submit"
-              className="w-full bg-brand-purple hover:bg-[#6a4eb0] text-white font-medium py-3 rounded-md transition-all mt-6 shadow-md"
+              className="w-full bg-[#7E57C2] hover:bg-[#6A49AD] text-white font-medium py-3 rounded-md shadow-lg transition-all mt-4"
             >
               Submit
             </button>
           </form>
 
-          {/* Login Link */}
-          <p className="text-center text-xs text-gray-500 mt-6">
-            Already have an account? <Link to="/login" className="text-blue-500 hover:underline">Login</Link>
-          </p>
-        </div>
-      </div>
-
-      {/* SUCCESS POPUP (Image 4) */}
-      {isSuccessOpen && (
-        <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 animate-fade-in">
-          <div className="bg-white rounded-lg shadow-2xl p-8 max-w-[320px] w-full text-center">
-            <p className="text-base font-medium text-gray-700 mb-8">User Registration is Successful!</p>
-            <button
-              onClick={handleOkClick}
-              className="bg-brand-cyan hover:bg-[#3dbcc9] text-white px-10 py-2 rounded shadow-sm transition-colors"
-            >
-              Ok
-            </button>
+          <div className="mt-8 text-center text-sm text-gray-500">
+            Already have an account?{' '}
+            <Link to="/login" className="text-[#7E57C2] font-semibold hover:underline">
+              Login
+            </Link>
           </div>
         </div>
-      )}
+      </div>
     </div>
   );
 };
