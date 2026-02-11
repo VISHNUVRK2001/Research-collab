@@ -16,8 +16,8 @@ const Signup = () => {
   const password = watch('password');
 
   const onSubmit = async (data) => {
-    await signup(data.username, data.email, data.mobile, data.password, data.role);
-    if (!authError) {
+    const success = await signup(data.username, data.email, data.mobile, data.password, data.role);
+    if (success) {
       setShowSuccessModal(true);
     }
   };

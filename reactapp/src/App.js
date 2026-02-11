@@ -8,7 +8,6 @@ import { ToastContainer } from 'react-toastify';
 
 function App() {
   return (
-    <BrowserRouter>
     <Router>
       <div className="App">
         <Routes>
@@ -21,8 +20,7 @@ function App() {
         </Routes>
       </div>
     </Router>
-    <ToastContainer/>
-    </BrowserRouter>
+   
   );
 }
 
