@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import axios from '../api/axios';
+import axios from '../api/axiosConfig';
 
 const useAuth = () => {
   const [error, setError] = useState(null);
@@ -12,7 +12,7 @@ const useAuth = () => {
       const { token, username, role, id } = response.data;
       localStorage.setItem('user', JSON.stringify({username, id}));
       document.cookie = `token=${token}; path=/;`;
-      navigate(role === 'mentor' ? '/mentor/home' : '/researcher/home');
+      navigate(role === 'mentor' ? '/home' : '/home');
     } catch (err) {
       console.log(err);
       setError('Invalid email or password');
