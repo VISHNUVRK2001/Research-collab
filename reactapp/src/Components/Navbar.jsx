@@ -15,10 +15,10 @@ const Navbar = () => {
     }, [])
   
     return (
-      <nav>
+      <div>
         {role === 'mentor' ? <MentorNavbar /> : <ResearcherNavbar />}
         <Outlet/>
-      </nav>
+      </div>
     );
 };
 
