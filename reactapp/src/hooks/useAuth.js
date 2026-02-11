@@ -13,7 +13,7 @@ const useAuth = () => {
   const getUserRole = () => {
     const token = Cookies.get('token'); // Simple one-liner to get cookie
     if (!token){
-      toast.success('Session Expired');
+      toast.error('Session Expired');
       navigate('/login');
     } 
 
