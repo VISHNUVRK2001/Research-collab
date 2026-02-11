@@ -4,23 +4,25 @@ import Login from './Components/Login';
 import Signup from './Components/Signup';
 import './App.css';
 import HomePage from './Components/HomePage';
-import { ToastContainer } from 'react-toastify';
+import Navbar from './Components/Navbar';
 
 function App() {
   return (
     <Router>
       <div className="App">
+        
         <Routes>
           <Route path="/login" element={<Login />} />
           <Route path="/signup" element={<Signup />} />
-          <Route path="/home" element={<HomePage />} />
-          
+          <Route path="/" element={<Navbar />}>
+            <Route path="home" element={<HomePage />} />
+          </Route>
           {/* Redirect to login page by default */}
           <Route path="*" element={<Navigate to="/login" />} />
         </Routes>
       </div>
     </Router>
-   
+
   );
 }
 
