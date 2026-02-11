@@ -1,9 +1,10 @@
 import React from 'react';
-import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Navigate, BrowserRouter } from 'react-router-dom';
 import Login from './Components/Login';
 import Signup from './Components/Signup';
 import './App.css';
 import HomePage from './Components/HomePage';
+import { ToastContainer } from 'react-toastify';
 
 function App() {
   return (
@@ -19,6 +20,7 @@ function App() {
         </Routes>
       </div>
     </Router>
+   
   );
 }
 
