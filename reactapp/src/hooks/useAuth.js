@@ -29,9 +29,9 @@ const useAuth = () => {
   const login = async (email, password) => {
     try {
       const response = await axios.post('/user/login', { email, password });
-      const { token, username, id } = response.data;
+      const { token, username } = response.data;
       
-      localStorage.setItem('user', JSON.stringify({ username, id }));
+      localStorage.setItem('user', JSON.stringify({ username, token}));
       
       // Set cookie using js-cookie
       Cookies.set('token', token, { expires: 1, path: '/' });
@@ -43,6 +43,7 @@ const useAuth = () => {
       navigate(role === 'mentor' ? '/home' : '/home');
 
     } catch (err) {
+      console.log(err);
       const message = err.response?.data?.message || 'Invalid email or password';
       setError(message);
       toast.error(message);

@@ -92,7 +92,7 @@ const getProposalSubmissionById = async (req, res) => {
         if (submission) {
             res.status(200).json(submission);
         } else {
-            res.status(404).json({ message: 'Submission not found' });
+            res.status(404).json({ message: 'Cannot find any proposal submission' });
         }
     } catch (error) {
         res.status(500).json({ message: error.message });
@@ -101,9 +101,10 @@ const getProposalSubmissionById = async (req, res) => {
 
 const addProposalSubmission = async (req, res) => {
     try {
-        await ProposalSubmission.create({...req.body, userId: req.user._id, userName: req.user.username});
+        await ProposalSubmission.create({...req.body, userId: req.user?._id, userName: req.user?.username});
         res.status(200).json({ message: 'Proposal submission added successfully' });
     } catch (error) {
+        console.log(error.message);
         res.status(500).json({ message: error.message });
     }
 };

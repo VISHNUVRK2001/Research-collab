@@ -15,17 +15,21 @@ const getUserByEmailAndPassword = async (req, res) => {
         }
         if (await user.comparePassword(password)) {
             const token = generateToken(user._id, user.role);
-            
             res.status(200).json({
                 username: user.username,
-                role: user.role,
-                token,
-                id: user._id
+                token
             });
         } else {
             res.status(401).json({ message: 'Invalid email or password' });
         }
+        // res.status(200).json({
+        //     username: user.username,
+        //     role: user.role,
+        //     token,
+        //     id: user._id
+        // });
     } catch (error) {
+        console.log(error.message);
         res.status(500).json({ message: error.message });
     }
 };
