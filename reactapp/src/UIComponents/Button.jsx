@@ -1,4 +1,4 @@
-////////////////Button Ui component ////////////////////
+
 const Button = ({ children, onClick, type = "button", className = "" }) => (
     <button
       type={type}

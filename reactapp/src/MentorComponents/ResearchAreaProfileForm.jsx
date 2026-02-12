@@ -137,6 +137,7 @@ const ResearchAreaProfileForm = () => {
             error={errors.objective}
           />
 
+
           <SelectField
             label="Collaboration Type"
             required
@@ -152,6 +153,8 @@ const ResearchAreaProfileForm = () => {
             registration={register("expectedOutcome", { required: "Outcome is required" })}
             error={errors.expectedOutcome}
           />
+
+
 
           <div className="mt-8">
             <Button 

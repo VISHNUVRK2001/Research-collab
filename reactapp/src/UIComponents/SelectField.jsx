@@ -1,4 +1,4 @@
-/////////////// Select field ////////////////////
+
 
 const SelectField = ({ label, options, error, required, registration }) => (
     <div className="mb-4 text-left">

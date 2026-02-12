@@ -1,4 +1,4 @@
-//////////////// Table row ////////////////////////
+
 
 
 import React from 'react';
