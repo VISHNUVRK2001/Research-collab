@@ -1,0 +1,34 @@
+https://8080-dadeedfdcfcfdcccddeffebffdbedbfd.premiumproject.examly.io/user/signup
+
+{
+  "username": "researcher_2",
+  "email": "researcher1234@gmail.com",
+  "mobile": "3344557798",
+  "password": "respasss@123",
+  "role": "researcher"
+}
+
+https://8080-dadeedfdcfcfdcccddeffebffdbedbfd.premiumproject.examly.io/user/login
+
+{
+  "email": "researcher1234@gmail.com",
+  "password": "respasss@123"
+}
+
+
+https://8080-dadeedfdcfcfdcccddeffebffdbedbfd.premiumproject.examly.io/user/signup
+
+{
+  "username": "mentor_2",
+  "email": "mentor1234@gmail.com",
+  "mobile": "3344558799",
+  "password": "menpasss@123",
+  "role": "mentor"
+}
+
+https://8080-dadeedfdcfcfdcccddeffebffdbedbfd.premiumproject.examly.io/user/login
+
+{
+  "email": "mentor1234@gmail.com",
+  "password": "menpasss@123"
+}
