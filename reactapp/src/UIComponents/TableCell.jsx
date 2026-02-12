@@ -1,5 +1,3 @@
-///////////////// Table Cell /////////////////////////
-
 import React from 'react';
 
 const TableCell = ({ children, className = "" }) => (

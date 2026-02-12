@@ -1,5 +1,3 @@
-/////////////////Table ////////////////////////
-
 import React from 'react';
 
 const Table = ({ headers, children }) => {
