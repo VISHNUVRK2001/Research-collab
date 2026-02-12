@@ -14,11 +14,9 @@ import { useNavigate } from 'react-router-dom';
 const ViewResearchProfiles = () => {
   const { callApi, loading } = useApi();
   
-  // State for Data
   const [profiles, setProfiles] = useState([]);
   const [pagination, setPagination] = useState({ currentPage: 1, totalPages: 1 });
   
-  // State for Search & Debounce
   const [searchTerm, setSearchTerm] = useState('');
   const [debouncedSearch, setDebouncedSearch] = useState('');
   
