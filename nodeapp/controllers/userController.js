@@ -1,12 +1,12 @@
 const User = require('../models/userModel');
 const { generateToken } = require('../authUtils');
 
-// 1. Updated Login Controller
+
 const getUserByEmailAndPassword = async (req, res) => {
     try {
         const { email, password } = req.body;
 
-        // Find user by email only
+       
         const user = await User.findOne({ email });
 
         // If user exists, use the comparePassword method we added to the Schema
@@ -23,7 +23,6 @@ const getUserByEmailAndPassword = async (req, res) => {
                 id: user._id
             });
         } else {
-            // Use 401 (Unauthorized) for failed logins for better security
             res.status(401).json({ message: 'Invalid email or password' });
         }
     } catch (error) {
@@ -40,7 +39,7 @@ const addUser = async (req, res) => {
             userId: newUser._id 
         });
     } catch (error) {
-        // Check for Mongoose Duplicate Key Error (code 11000)
+        //  Duplicate Key Error (code 11000)
         if (error.code === 11000) {
             const field = Object.keys(error.keyValue)[0];
             return res.status(400).json({ message: `This ${field} is already registered.` });
