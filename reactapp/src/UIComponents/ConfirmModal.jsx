@@ -1,5 +1,3 @@
-///////////////////// Model ////////////////////////
-
 import React from 'react';
 
 const ConfirmModal = ({ isOpen, onClose, onConfirm, title, message, loading }) => {

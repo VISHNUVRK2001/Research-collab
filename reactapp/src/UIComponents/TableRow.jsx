@@ -1,6 +1,3 @@
-//////////////// Table row ////////////////////////
-
-
 import React from 'react';
 
 const TableRow = ({ children, className = "" }) => (
