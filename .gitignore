@@ -4,6 +4,8 @@
 node_modules/
 nodeapp/package-lock.json
 reactapp/package-lock.json
+nodeapp/test
+reactapp/test
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
