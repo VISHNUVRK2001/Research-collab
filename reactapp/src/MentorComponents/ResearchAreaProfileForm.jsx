@@ -20,7 +20,7 @@ const ResearchAreaProfileForm = () => {
 
   const isEditMode = Boolean(id);
 
-  // --- Logic Variables (Calculated outside JSX) ---
+  //  Logic Variables (Calculated outside JSX) ---
   const formHeader = isEditMode ? messages.labels.editHeader : messages.labels.createHeader;
   const submitButtonText = isEditMode ? messages.labels.updateBtn : messages.labels.createBtn;
   const apiEndpoint = isEditMode ? `/researchAreaProfile/update/${id}` : `/researchAreaProfile/add`;
