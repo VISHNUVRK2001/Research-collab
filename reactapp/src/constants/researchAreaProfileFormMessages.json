@@ -1,0 +1,22 @@
+{
+    "validation": {
+      "titleRequired": "Title is required",
+      "fieldRequired": "Field of study is required",
+      "objectiveRequired": "Objective is required",
+      "collaborationRequired": "Collaboration type is required",
+      "outcomeRequired": "Outcome is required"
+    },
+    "api": {
+      "fetchError": "Failed to load topic details",
+      "addSuccess": "Research Topic added successfully!",
+      "updateSuccess": "Research Topic updated successfully!",
+      "genericError": "Something went wrong. Please try again."
+    },
+    "labels": {
+      "createHeader": "Create New Research Topic",
+      "editHeader": "Edit Research Topic",
+      "createBtn": "Add Topic",
+      "updateBtn": "Update Topic",
+      "processing": "Processing..."
+    }
+  }

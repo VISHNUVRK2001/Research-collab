@@ -1,8 +1,3 @@
-<<<<<<< HEAD
-
-
-=======
->>>>>>> 486cfbb1e061473eb295a1265102907d8a1b92d9
 import React from 'react';
 
 const ConfirmModal = ({ isOpen, onClose, onConfirm, title, message, loading }) => {
