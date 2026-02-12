@@ -96,7 +96,7 @@ const ResearchAreaProfileForm = () => {
         
         <Button 
           onClick={() => navigate(-1)}
-          className="absolute left-8 top-8 bg-gray-200 hover:bg-gray-300 text-gray-700 px-4 py-1.5 rounded text-sm transition"
+          className="absolute top-8 left-8 !w-auto !bg-gray-200 !text-gray-700 hover:!bg-gray-300 px-4 py-1.5 text-sm"
         >
           Back
         </Button>
