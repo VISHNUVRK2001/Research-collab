@@ -10,7 +10,10 @@ const getUserByEmailAndPassword = async (req, res) => {
         const user = await User.findOne({ email });
 
         // If user exists, use the comparePassword method we added to the Schema
-        if (user && (await user.comparePassword(password))) {
+        if(!user){
+            return res.status(404).json({message: 'User not found'})
+        }
+        if (await user.comparePassword(password)) {
             const token = generateToken(user._id, user.role);
             
             res.status(200).json({
@@ -32,7 +35,7 @@ const addUser = async (req, res) => {
     try {
         const newUser = await User.create(req.body);
         
-        res.status(201).json({ 
+        res.status(200).json({ 
             message: 'User registered successfully',
             userId: newUser._id 
         });
