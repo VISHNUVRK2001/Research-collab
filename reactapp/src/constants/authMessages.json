@@ -1,0 +1,30 @@
+{
+    "signup": {
+      "validation": {
+        "usernameRequired": "User Name is required",
+        "emailRequired": "Email is required",
+        "emailInvalid": "Invalid email address",
+        "mobileRequired": "Mobile Number is required",
+        "mobileInvalid": "Mobile number must be exactly 10 digits",
+        "passwordRequired": "Password is required",
+        "passwordMin": "Minimum 6 digits required",
+        "confirmPasswordRequired": "Required",
+        "confirmPasswordMismatch": "No match",
+        "roleRequired": "Select Role is required"
+      },
+      "success": {
+        "title": "Success!",
+        "description": "User Registration is Successful! You can now log in to your account.",
+        "buttonText": "Okay"
+      },
+      "labels": {
+        "title": "Signup",
+        "username": "User Name",
+        "email": "Email",
+        "mobile": "Mobile Number",
+        "password": "Password",
+        "confirmPassword": "Confirm Password",
+        "role": "Select Role"
+      }
+    }
+  }
