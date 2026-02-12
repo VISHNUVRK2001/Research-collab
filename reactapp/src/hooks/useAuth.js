@@ -34,7 +34,6 @@ const useAuth = () => {
       localStorage.setItem('user', JSON.stringify({ username, id }));
       
       // Set cookie using js-cookie
-      // expires: 1 means 1 day. You can also use fractions like 1/24 for 1 hour.
       Cookies.set('token', token, { expires: 1, path: '/' });
       
       const role = getUserRole();

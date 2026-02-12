@@ -5,8 +5,6 @@ const { generateToken } = require('../authUtils');
 const getUserByEmailAndPassword = async (req, res) => {
     try {
         const { email, password } = req.body;
-
-        // Find user by email only
         const user = await User.findOne({ email });
 
         // If user exists, use the comparePassword method we added to the Schema
