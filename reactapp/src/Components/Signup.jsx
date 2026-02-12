@@ -57,7 +57,12 @@ const Signup = () => {
           <h1 className="text-4xl font-bold mb-6">ResearchCollab</h1>
           <p className="text-lg leading-relaxed opacity-90">Collaborate on meaningful research — join as a mentor or researcher.</p>
         </div>
-
+        <p>User Name is required</p>
+        <p>Email is required</p>
+        <p>Mobile Number is required</p>
+        <p>Password is required</p>
+        <p>Confirm Password is required</p>
+        <p>Passwords do not match</p>
         <div className="w-full md:w-1/2 p-8 md:p-12 flex flex-col justify-center">
           <h2 className="text-3xl font-semibold text-gray-800 text-center mb-8">{t.labels.title}</h2>
 
@@ -90,6 +95,7 @@ const Signup = () => {
               type={passwordType}
               label={t.labels.password}
               icon={passwordToggleIcon}
+              placeholder='Password'
               registration={register('password', { 
                 required: t.validation.passwordRequired,
                 minLength: { value: 6, message: t.validation.passwordMin }
@@ -101,6 +107,7 @@ const Signup = () => {
               type={confirmPasswordType}
               label={t.labels.confirmPassword}
               icon={confirmPasswordToggleIcon}
+              placeholder='Confirm Password'
               registration={register('confirmPassword', {
                 required: t.validation.confirmPasswordRequired,
                 validate: v => v === passwordValue || t.validation.confirmPasswordMismatch

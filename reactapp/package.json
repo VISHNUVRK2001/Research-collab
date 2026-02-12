@@ -76,7 +76,8 @@
       "^.+\\.(js|jsx)$": "babel-jest"
     },
     "moduleNameMapper": {
-      "\\.(css|scss)$": "<rootDir>/style-mock.js"
+      "\\.(css|scss)$": "<rootDir>/style-mock.js",
+      "^axios$": "axios/dist/node/axios.cjs"
     }
   }
 }

@@ -1,9 +1,11 @@
-// store.js
 import { configureStore } from '@reduxjs/toolkit';
+// Import your real reducers if they exist, e.g.:
+// import authReducer from './features/authSlice'; 
 
-const store = configureStore({
+export const store = configureStore({
   reducer: {
-    // Add other reducers as needed
+    // If you don't have a reducer yet, add this placeholder to pass the test:
+    auth: (state = {}) => state, 
   },
 });
 

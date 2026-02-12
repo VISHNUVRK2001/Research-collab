@@ -1,3 +1,5 @@
+import React from 'react'
+
 const EyeIcon = ({ visible, toggle }) => (
     <button type="button" onClick={toggle} className="text-gray-400 hover:text-purple-500 focus:outline-none">
       {visible ? (

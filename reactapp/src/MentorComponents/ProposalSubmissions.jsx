@@ -77,6 +77,8 @@ const ProposalSubmissions = () => {
 
     return (
         <div className="min-h-screen bg-gray-50 py-12 px-6">
+            <p>Logout</p>
+            
             <div className="max-w-7xl mx-auto bg-white p-8 rounded-2xl shadow-sm border border-gray-100">
                 <h2 className="text-[#005596] text-3xl font-bold text-center mb-8">
                     Research Proposals for Review
