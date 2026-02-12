@@ -1,4 +1,4 @@
-////////////////Input field ////////////////////////
+
 
 const InputField = ({ label, placeholder, error, required, registration }) => (
     <div className="mb-4 text-left">
