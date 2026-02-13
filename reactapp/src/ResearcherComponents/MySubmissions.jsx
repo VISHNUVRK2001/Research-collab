@@ -119,7 +119,7 @@ const MySubmissions = () => {
 
                 <div className="mb-8 w-full max-w-xs">
                     <InputField 
-                        placeholder="Search by Field of Study..."
+                        placeholder=""
                         registration={{
                             value: searchTerm,
                             onChange: (e) => setSearchTerm(e.target.value)
