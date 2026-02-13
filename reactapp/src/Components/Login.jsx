@@ -1,3 +1,5 @@
+
+
 import React, { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { Link } from 'react-router-dom';
@@ -15,8 +17,6 @@ const Login = () => {
   return (
     <div className="min-h-screen bg-[#f4f7fe] flex items-center justify-center p-4">
       <div className="flex flex-col md:flex-row w-full max-w-5xl bg-white rounded-2xl shadow-2xl overflow-hidden min-h-[550px]">
-        <p>Email is required</p>
-        <p>Password is required</p>
         <div className="w-full md:w-1/2 bg-gradient-to-br from-[#4fd1c5] via-[#5a67d8] to-[#9f7aea] p-12 flex flex-col justify-center text-white">
           <h1 className="text-4xl font-bold mb-6 tracking-tight">ResearchCollab</h1>
           <p className="text-lg leading-relaxed opacity-90 max-w-sm">
