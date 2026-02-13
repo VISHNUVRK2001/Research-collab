@@ -5,8 +5,8 @@ info:
   description: API for Mentor and Researcher management
 
 servers:
-  - url: /
-    description: backend server
+  - url: https://8080-ccadbeffbfacfcfdcccddeffebffdbedbfd.premiumproject.examly.io
+    description: Local server
 
 components:
   securitySchemes:
