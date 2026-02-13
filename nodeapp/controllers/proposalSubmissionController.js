@@ -145,7 +145,7 @@ const viewProposalFile = async (req, res) => {
         if (!submission) return res.status(404).json({ message: "File not found or has been deleted" });
 
         const fileKey = submission.proposalFile.split('.com/')[1];
-
+        console.log(fileKey);
         const command = new GetObjectCommand({
             Bucket: process.env.AWS_BUCKET_NAME,
             Key: fileKey,
