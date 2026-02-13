@@ -1,3 +1,4 @@
+
 import React from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import Login from '../Components/Login';
@@ -7,6 +8,8 @@ import Navbar from '../Components/Navbar';
 import ResearchAreaProfileForm from '../MentorComponents/ResearchAreaProfileForm';
 import ViewResearchProfiles from '../MentorComponents/ViewResearchProfiles';
 import ProposalSubmissions from '../MentorComponents/ProposalSubmissions';
+import SubmitProposal from '../ResearcherComponents/SubmitProposal';
+import MySubmissions from '../ResearcherComponents/MySubmission';
 
 const AppRoutes = () => {
   return (
@@ -23,6 +26,8 @@ const AppRoutes = () => {
         <Route path="add-topic/:id" element={<ResearchAreaProfileForm />} />
         <Route path="view-topics" element={<ViewResearchProfiles />} />
         <Route path="view-proposals" element={<ProposalSubmissions />} />
+        <Route path="submit-proposal/:id" element={<SubmitProposal />} />
+        <Route path="my-proposals" element={<MySubmissions />} />
       </Route>
 
       {/* Catch-all Redirect */}

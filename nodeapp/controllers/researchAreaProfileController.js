@@ -24,23 +24,19 @@ const getAllResearchAreaProfiles = async (req, res) => {
             ];
         }
 
-        // const profiles = await ResearchAreaProfile.find(searchQuery)
-        //     .populate('mentorId', 'username email')
-        //     .sort({ createdAt: -1 })
-        //     .skip((page - 1) * limit)
-        //     .limit(limit);
-
-        const profiles = await ResearchAreaProfile.find({})
+        const profiles = await ResearchAreaProfile.find(searchQuery)
             .populate('mentorId', 'username email')
+            .sort({ createdAt: -1 })
+            .skip((page - 1) * limit)
+            .limit(limit);
 
-        // const totalRecords = await ResearchAreaProfile.countDocuments(searchQuery);
-        res.status(200).json(profiles)
-        // res.status(200).json({
-        //     profiles,
-        //     currentPage: page,
-        //     totalPages: Math.ceil(totalRecords / limit),
-        //     totalRecords
-        // });
+        const totalRecords = await ResearchAreaProfile.countDocuments(searchQuery);
+        res.status(200).json({
+            profiles,
+            currentPage: page,
+            totalPages: Math.ceil(totalRecords / limit),
+            totalRecords
+        });
     } catch (error) {
         res.status(500).json({ message: error.message });
     }
@@ -49,12 +45,11 @@ const getAllResearchAreaProfiles = async (req, res) => {
 const getResearchAreaProfileById = async (req, res) => {
     try {
         
-        // const profile = await ResearchAreaProfile.findOne({ 
-        //     _id: req.params.id, 
-        //     isDeleted: false 
-        // }).populate('mentorId', 'username email');
+        const profile = await ResearchAreaProfile.findOne({ 
+            _id: req.params.id, 
+            isDeleted: false 
+        }).populate('mentorId', 'username email');
 
-        const profile = await ResearchAreaProfile.findById(req.params.id).populate('mentorId', 'username email');
         if (profile) {
             res.status(200).json(profile);
         } else {
@@ -77,16 +72,12 @@ const addResearchAreaProfile = async (req, res) => {
 const updateResearchAreaProfile = async (req, res) => {
     try {
         // Ensure we are updating an item that isn't soft-deleted
-        // const profile = await ResearchAreaProfile.findOneAndUpdate(
-        //     { _id: req.params.id, isDeleted: false }, 
-        //     req.body, 
-        //     { new: true }
-        // );
-
-        const profile = await ResearchAreaProfile.findByIdAndUpdate(req.params.id,
+        const profile = await ResearchAreaProfile.findOneAndUpdate(
+            { _id: req.params.id, isDeleted: false }, 
             req.body, 
             { new: true }
         );
+
         if (profile) {
             res.status(200).json({ message: 'Research area profile updated successfully' });
         } else {
@@ -100,16 +91,14 @@ const updateResearchAreaProfile = async (req, res) => {
 
 const deleteResearchAreaProfile = async (req, res) => {
     try {
-        // const profile = await ResearchAreaProfile.findByIdAndUpdate(
-        //     req.params.id, 
-        //     { 
-        //         isDeleted: true,
-        //         deletedAt: new Date() 
-        //     }, 
-        //     { new: true }
-        // );
-
-        const profile = await ResearchAreaProfile.findByIdAndDelete(req.params.id);
+        const profile = await ResearchAreaProfile.findByIdAndUpdate(
+            req.params.id, 
+            { 
+                isDeleted: true,
+                deletedAt: new Date() 
+            }, 
+            { new: true }
+        );
 
         if (profile) {
             res.status(200).json({ message: 'Research area profile deleted successfully' });
@@ -142,3 +131,4 @@ module.exports = {
     deleteResearchAreaProfile,
     getResearchAreaProfilesByMentorId
 };
+
