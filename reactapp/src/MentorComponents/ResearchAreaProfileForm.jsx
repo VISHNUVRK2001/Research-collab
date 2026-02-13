@@ -93,12 +93,6 @@ const ResearchAreaProfileForm = () => {
   return (
     <div className="min-h-screen bg-gray-50 flex flex-col items-center py-12 px-4">
       <div className="bg-white p-8 rounded-xl shadow-sm border border-gray-100 w-full max-w-2xl relative">
-        <p>Logout</p>
-        <p>Title is required</p>
-        <p>Field of study is required</p>
-        <p>Objective is required</p>
-        <p>Collaboration type is required</p>
-        <p>Outcome is required</p>
         <Button
           onClick={() => navigate(-1)}
           className="absolute top-8 left-8 !w-auto !bg-gray-200 !text-gray-700 hover:!bg-gray-300 px-4 py-1.5 text-sm"

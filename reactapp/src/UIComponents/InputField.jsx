@@ -1,5 +1,3 @@
-import React from 'react'
-
 const InputField = ({ label, placeholder, error, required, type = "text", registration, icon }) => (
   <div className="mb-6 text-left relative">
     <label className="block text-gray-700 text-sm font-bold mb-1">
