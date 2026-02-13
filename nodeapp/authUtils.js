@@ -7,28 +7,26 @@ const generateToken = (userId, role) => {
     });
 };
 
-const validateToken = (req, res, next) => {
-    // const authHeader = req.headers['authorization'];
-    // const token = authHeader && authHeader.split(' ')[1];
+const validateToken = async (req, res, next) => {
+    const authHeader = req.headers['authorization'];
+    const token = authHeader && authHeader.split(' ')[1];
 
-    // if (!token) {
-    //     return res.status(401).json({ message: 'Authentication failed: No token provided' });
-    // }
+    if (!token) {
+        return res.status(401).json({ message: 'Authentication failed: No token provided' });
+    }
 
     try {
-        // const decoded = jwt.verify(token,  process.env.JWT_SECRET);
-        // const user = await User.findById(decoded.id).select('-password');
+        const decoded = jwt.verify(token,  process.env.JWT_SECRET);
+        const user = await User.findById(decoded.id).select('-password');
 
-        // if (!user) {
-        //     return res.status(401).json({ message: 'Authentication failed: User not found' });
-        // }
+        if (!user) {
+            return res.status(401).json({ message: 'Authentication failed: User not found' });
+        }
 
-        // req.user = user;
-        // next();
-        return res.status(400).json({ message: 'Authentication failed: Invalid token' });
+        req.user = user;
+        next();
     } catch (err) {
-        // return res.status(401).json({ message: 'Authentication failed: Invalid token' });
-        return res.status(400).json({ message: 'Authentication failed: Invalid token' });
+        return res.status(401).json({ message: 'Authentication failed: Invalid token' });
     }
 };
 
