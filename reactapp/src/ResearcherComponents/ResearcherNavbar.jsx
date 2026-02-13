@@ -1,4 +1,3 @@
-import React from 'react'
 import { Link } from "react-router-dom";
 import useAuth from "../hooks/useAuth";
 
@@ -14,9 +13,9 @@ const ResearcherNavbar = () => {
           demo researcher / researcher
         </div>
         
-        <Link to="#" className="hover:text-gray-300">Home</Link>
-        <Link to="#" className="hover:text-gray-300">Mentor Topics</Link>
-        <Link to="#" className="hover:text-gray-300">My Proposals</Link>
+        <Link to="/" className="hover:text-gray-300">Home</Link>
+        <Link to="/view-topics" className="hover:text-gray-300">Mentor Topics</Link>
+        <Link to="/my-proposals" className="hover:text-gray-300">My Proposals</Link>
         
         <button className="bg-[#ef4444] hover:bg-red-600 px-4 py-1.5 rounded text-white font-semibold transition-colors" onClick={() => logout()}>
           Logout
