@@ -1,10 +1,8 @@
 const { S3Client } = require('@aws-sdk/client-s3');
-const dotenv = require('dotenv');
 const multer = require('multer');
 const multerS3 = require('multer-s3');
-const path = require('path'); // Node.js path module to handle extensions
+const path = require('path');
 
-dotenv.config();
 
 const s3 = new S3Client({
     region: process.env.AWS_REGION,

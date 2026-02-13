@@ -9,8 +9,6 @@ const getUserByEmailAndPassword = async (req, res) => {
        
         const user = await User.findOne({ email });
 
-        // If user exists, use the comparePassword method we added to the Schema
-        
         if (user && await user.comparePassword(password)) {
             const token = generateToken(user._id, user.role);
             res.status(200).json({

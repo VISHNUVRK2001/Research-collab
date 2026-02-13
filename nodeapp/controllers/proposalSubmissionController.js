@@ -1,8 +1,5 @@
 const ProposalSubmission = require('../models/proposalSubmission');
 const { S3Client, GetObjectCommand } = require("@aws-sdk/client-s3");
-const dotenv = require('dotenv');
-
-dotenv.config();
 
 const s3Client = new S3Client({
     region: process.env.AWS_REGION,
@@ -90,7 +87,6 @@ const getAllProposalSubmissions = async (req, res) => {
 
 const getSubmissionsByUserId = async (req, res) => {
     try {
-        // Filter by isDeleted: false
         const submissions = await ProposalSubmission.find({ 
             userId: req.user._id, 
             isDeleted: false 
@@ -104,7 +100,6 @@ const getSubmissionsByUserId = async (req, res) => {
 
 const getSubmissionProfileIdsByUser = async (req, res) => {
     try {
-        // Filter by isDeleted: false
         const submissions = await ProposalSubmission.find({ 
             userId: req.user._id, 
             isDeleted: false 
@@ -118,7 +113,6 @@ const getSubmissionProfileIdsByUser = async (req, res) => {
 
 const getProposalSubmissionById = async (req, res) => {
     try {
-        // Use findOne to check for ID and isDeleted status
         const submission = await ProposalSubmission.findOne({ 
             _id: req.params.id, 
             isDeleted: false 
@@ -136,7 +130,6 @@ const getProposalSubmissionById = async (req, res) => {
 
 const viewProposalFile = async (req, res) => {
     try {
-        // Ensure file is not deleted before streaming
         const submission = await ProposalSubmission.findOne({ 
             _id: req.params.id, 
             isDeleted: false 
@@ -172,7 +165,7 @@ const addProposalSubmission = async (req, res) => {
             userName: req.user?.username,
             proposalFile: req.file ? req.file.location : null,
             submissionDate: new Date(),
-            isDeleted: false // Explicitly set for new records
+            isDeleted: false
         };
 
         await ProposalSubmission.create(proposalData);
@@ -185,7 +178,6 @@ const addProposalSubmission = async (req, res) => {
 
 const updateProposalSubmission = async (req, res) => {
     try {
-        // Only update if document is not soft-deleted
         const submission = await ProposalSubmission.findOneAndUpdate(
             { _id: req.params.id, isDeleted: false }, 
             req.body,
@@ -204,7 +196,6 @@ const updateProposalSubmission = async (req, res) => {
 
 const deleteProposalSubmission = async (req, res) => {
     try {
-        // Logic for Soft Delete: update isDeleted and deletedAt fields
         const submission = await ProposalSubmission.findOneAndUpdate(
             { _id: req.params.id, isDeleted: false }, 
             { 

@@ -12,7 +12,7 @@ const getAllResearchAreaProfiles = async (req, res) => {
         
         if (search) {
             searchQuery.$and = [
-                { isDeleted: false },
+                {...searchQuery},
                 {
                     $or: [
                         { title: { $regex: search, $options: 'i' } },
