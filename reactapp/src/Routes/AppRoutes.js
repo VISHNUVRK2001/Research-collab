@@ -9,7 +9,7 @@ import ResearchAreaProfileForm from '../MentorComponents/ResearchAreaProfileForm
 import ViewResearchProfiles from '../MentorComponents/ViewResearchProfiles';
 import ProposalSubmissions from '../MentorComponents/ProposalSubmissions';
 import SubmitProposal from '../ResearcherComponents/SubmitProposal';
-import MySubmissions from '../ResearcherComponents/MySubmission';
+import MySubmissions from '../ResearcherComponents/MySubmissions';
 
 const AppRoutes = () => {
   return (

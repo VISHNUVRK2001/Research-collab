@@ -41,6 +41,9 @@ const onSubmit = async (data) => {
       formData.append('proposalFile', data.proposalFile[0]);
     }
 
+    for(const [key, value] of formData.entries()){
+      console.log(key, value);
+    }
     // 4. Send to API
     // Ensure your useApi/axios call handles 'multipart/form-data'
     await callApi('/proposalSubmission/add', 'POST', formData);
