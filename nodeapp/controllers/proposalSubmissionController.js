@@ -1,8 +1,7 @@
 const ProposalSubmission = require('../models/proposalSubmission');
 const { S3Client, GetObjectCommand } = require("@aws-sdk/client-s3");
-const dotenv = require('dotenv');
-
-dotenv.config();
+const config = require('../config/config.json');
+const messages = require('../config/messages.json');
 
 const s3Client = new S3Client({
     region: process.env.AWS_REGION,
@@ -15,27 +14,25 @@ const s3Client = new S3Client({
 const getAllProposalSubmissions = async (req, res) => {
     try {
         const { 
-            page = 1, 
-            pageSize = 5, 
+            page = config.PAGINATION.DEFAULT_PAGE, 
+            pageSize = config.PAGINATION.DEFAULT_PAGE_SIZE, 
             searchValue = '', 
-            sortBy = 'submissionDate', 
-            sortValue = -1, 
-            statusFilter = -1 
+            sortBy = config.PROPOSAL_DEFAULTS.SORT_BY, 
+            sortValue = config.PROPOSAL_DEFAULTS.SORT_ORDER, 
+            statusFilter = config.PROPOSAL_DEFAULTS.STATUS_FILTER_ALL 
         } = req.body;
 
         const skip = (page - 1) * pageSize;
 
-        // 1. Build the initial match stage (Ensure we only get non-deleted records)
+        // 1. Build the initial match stage
         let matchStage = { isDeleted: false };
-        if (Number(statusFilter) !== -1) {
+        if (Number(statusFilter) !== config.PROPOSAL_DEFAULTS.STATUS_FILTER_ALL) {
             matchStage.status = Number(statusFilter);
         }
 
         // 2. Define the Pipeline
         const pipeline = [
             { $match: matchStage },
-            
-            // Join with ResearchAreaProfile collection
             {
                 $lookup: {
                     from: 'researchareaprofiles', 
@@ -44,18 +41,16 @@ const getAllProposalSubmissions = async (req, res) => {
                     as: 'researchProfile'
                 }
             },
-
-            // Convert researchProfile array to an object
             { $unwind: '$researchProfile' },
 
-            // 3. Search logic
+            // 3. Search logic using config regex options
             ...(searchValue ? [{
                 $match: {
                     $or: [
-                        { userName: { $regex: searchValue, $options: 'i' } },
-                        { 'researchProfile.fieldOfStudy': { $regex: searchValue, $options: 'i' } },
-                        { 'researchProfile.title': { $regex: searchValue, $options: 'i' } },
-                        { 'researchProfile.objective': { $regex: searchValue, $options: 'i' } }
+                        { userName: { $regex: searchValue, $options: config.SEARCH.REGEX_OPTIONS } },
+                        { 'researchProfile.fieldOfStudy': { $regex: searchValue, $options: config.SEARCH.REGEX_OPTIONS } },
+                        { 'researchProfile.title': { $regex: searchValue, $options: config.SEARCH.REGEX_OPTIONS } },
+                        { 'researchProfile.objective': { $regex: searchValue, $options: config.SEARCH.REGEX_OPTIONS } }
                     ]
                 }
             }] : []),
@@ -84,27 +79,80 @@ const getAllProposalSubmissions = async (req, res) => {
         });
 
     } catch (error) {
-        res.status(500).json({ message: error.message });
+        res.status(500).json({ message: error.message || messages.COMMON.SERVER_ERROR });
     }
 };
 
 const getSubmissionsByUserId = async (req, res) => {
     try {
-        // Filter by isDeleted: false
-        const submissions = await ProposalSubmission.find({ 
-            userId: req.user._id, 
-            isDeleted: false 
-        }).populate('researchProfileId');
-        
-        res.status(200).json(submissions);
+        // Fetch from query params for GET request
+        const page = parseInt(req.query.page) || config.PAGINATION.DEFAULT_PAGE;
+        const pageSize = parseInt(req.query.pageSize) || config.PAGINATION.DEFAULT_PAGE_SIZE;
+        const search = req.query.search || "";
+
+        const skip = (page - 1) * pageSize;
+
+        const pipeline = [
+            // 1. Match user's own non-deleted records
+            { 
+                $match: { 
+                    userId: req.user._id, 
+                    isDeleted: false 
+                } 
+            },
+            
+            // 2. Join with ResearchAreaProfile
+            {
+                $lookup: {
+                    from: 'researchareaprofiles',
+                    localField: 'researchProfileId',
+                    foreignField: '_id',
+                    as: 'researchProfile'
+                }
+            },
+            { $unwind: '$researchProfile' },
+
+            // 3. Search filter (matching title or field of study)
+            ...(search ? [{
+                $match: {
+                    $or: [
+                        { 'researchProfile.title': { $regex: search, $options: config.SEARCH.REGEX_OPTIONS } },
+                        { 'researchProfile.fieldOfStudy': { $regex: search, $options: config.SEARCH.REGEX_OPTIONS } }
+                    ]
+                }
+            }] : []),
+
+            // 4. Facet for Pagination and Total Count
+            {
+                $facet: {
+                    metadata: [{ $count: 'total' }],
+                    data: [
+                        { $sort: { submissionDate: config.PROPOSAL_DEFAULTS.SORT_ORDER } },
+                        { $skip: skip },
+                        { $limit: pageSize }
+                    ]
+                }
+            }
+        ];
+
+        const result = await ProposalSubmission.aggregate(pipeline);
+
+        const total = result[0].metadata[0]?.total || 0;
+        const submissions = result[0].data;
+
+        res.status(200).json({
+            submissions,
+            total,
+            totalPages: Math.ceil(total / pageSize),
+            currentPage: page
+        });
     } catch (error) {
-        res.status(500).json({ message: error.message });
+        res.status(500).json({ message: error.message || messages.COMMON.SERVER_ERROR });
     }
 };
 
 const getSubmissionProfileIdsByUser = async (req, res) => {
     try {
-        // Filter by isDeleted: false
         const submissions = await ProposalSubmission.find({ 
             userId: req.user._id, 
             isDeleted: false 
@@ -112,13 +160,12 @@ const getSubmissionProfileIdsByUser = async (req, res) => {
         
         res.status(200).json(submissions);
     } catch (error) {
-        res.status(500).json({ message: error.message });
+        res.status(500).json({ message: error.message || messages.COMMON.SERVER_ERROR });
     }
 };
 
 const getProposalSubmissionById = async (req, res) => {
     try {
-        // Use findOne to check for ID and isDeleted status
         const submission = await ProposalSubmission.findOne({ 
             _id: req.params.id, 
             isDeleted: false 
@@ -127,25 +174,24 @@ const getProposalSubmissionById = async (req, res) => {
         if (submission) {
             res.status(200).json(submission);
         } else {
-            res.status(404).json({ message: 'Cannot find any proposal submission' });
+            res.status(404).json({ message: messages.PROPOSAL.NOT_FOUND });
         }
     } catch (error) {
-        res.status(500).json({ message: error.message });
+        res.status(500).json({ message: error.message || messages.COMMON.SERVER_ERROR });
     }
 };
 
 const viewProposalFile = async (req, res) => {
     try {
-        // Ensure file is not deleted before streaming
         const submission = await ProposalSubmission.findOne({ 
             _id: req.params.id, 
             isDeleted: false 
         });
 
-        if (!submission) return res.status(404).json({ message: "File not found or has been deleted" });
+        if (!submission) return res.status(404).json({ message: messages.PROPOSAL.FILE_NOT_FOUND });
 
         const fileKey = submission.proposalFile.split('.com/')[1];
-        console.log(fileKey);
+        
         const command = new GetObjectCommand({
             Bucket: process.env.AWS_BUCKET_NAME,
             Key: fileKey,
@@ -153,14 +199,14 @@ const viewProposalFile = async (req, res) => {
 
         const response = await s3Client.send(command);
 
-        res.setHeader('Content-Type', 'application/pdf');
-        res.setHeader('Content-Disposition', 'inline; filename="proposal.pdf"');
+        res.setHeader('Content-Type', config.FILE_SETTINGS.PDF_CONTENT_TYPE);
+        res.setHeader('Content-Disposition', config.FILE_SETTINGS.PDF_DISPOSITION);
 
         response.Body.pipe(res);
 
     } catch (error) {
         console.error(error);
-        res.status(500).json({ message: "Error retrieving file from storage" });
+        res.status(500).json({ message: messages.PROPOSAL.S3_RETRIEVAL_ERROR });
     }
 };
 
@@ -172,20 +218,19 @@ const addProposalSubmission = async (req, res) => {
             userName: req.user?.username,
             proposalFile: req.file ? req.file.location : null,
             submissionDate: new Date(),
-            isDeleted: false // Explicitly set for new records
+            isDeleted: false
         };
 
         await ProposalSubmission.create(proposalData);
-        res.status(200).json({ message: 'Proposal submission added successfully' });
+        res.status(200).json({ message: messages.PROPOSAL.ADD_SUCCESS });
     } catch (error) {
         console.log(error);
-        res.status(500).json({ message: error.message });
+        res.status(500).json({ message: error.message || messages.COMMON.SERVER_ERROR });
     }
 };
 
 const updateProposalSubmission = async (req, res) => {
     try {
-        // Only update if document is not soft-deleted
         const submission = await ProposalSubmission.findOneAndUpdate(
             { _id: req.params.id, isDeleted: false }, 
             req.body,
@@ -193,18 +238,17 @@ const updateProposalSubmission = async (req, res) => {
         );
 
         if (submission) {
-            res.status(200).json({ message: 'Proposal submission updated successfully' });
+            res.status(200).json({ message: messages.PROPOSAL.UPDATE_SUCCESS });
         } else {
-            res.status(404).json({ message: 'Submission not found or already deleted' });
+            res.status(404).json({ message: messages.PROPOSAL.NOT_FOUND });
         }
     } catch (error) {
-        res.status(500).json({ message: error.message });
+        res.status(500).json({ message: error.message || messages.COMMON.SERVER_ERROR });
     }
 };
 
 const deleteProposalSubmission = async (req, res) => {
     try {
-        // Logic for Soft Delete: update isDeleted and deletedAt fields
         const submission = await ProposalSubmission.findOneAndUpdate(
             { _id: req.params.id, isDeleted: false }, 
             { 
@@ -215,12 +259,12 @@ const deleteProposalSubmission = async (req, res) => {
         );
 
         if (submission) {
-            res.status(200).json({ message: 'Proposal submission deleted successfully' });
+            res.status(200).json({ message: messages.PROPOSAL.DELETE_SUCCESS });
         } else {
-            res.status(404).json({ message: 'Submission not found or already deleted' });
+            res.status(404).json({ message: messages.PROPOSAL.NOT_FOUND });
         }
     } catch (error) {
-        res.status(500).json({ message: error.message });
+        res.status(500).json({ message: error.message || messages.COMMON.SERVER_ERROR });
     }
 };
 

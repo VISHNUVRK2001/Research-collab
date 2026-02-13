@@ -5,8 +5,8 @@ info:
   description: API for Mentor and Researcher management
 
 servers:
-  - url: http://localhost:8080
-    description: Local server
+  - url: https://8080-ffeecfdcafdeffdaacfcfdcccddeffebffdbedbfd.premiumproject.examly.io
+    description: backend server
 
 components:
   securitySchemes:
@@ -416,19 +416,58 @@ paths:
 
   /proposalSubmission/getByUser:
     get:
-      summary: Get current user's submissions
+      summary: Get current user's submissions with pagination and search
       tags: [ProposalSubmission]
       security:
         - bearerAuth: []
+      parameters:
+        - in: query
+          name: page
+          schema:
+            type: integer
+            default: 1
+        - in: query
+          name: pageSize
+          schema:
+            type: integer
+            default: 5
+        - in: query
+          name: search
+          schema:
+            type: string
+            minLength: 0
+          required: false
+          description: Search term to filter by Title or Field of Study
       responses:
         200:
-          description: List of user submissions
+          description: Paginated list of user submissions
           content:
             application/json:
               schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/ProposalSubmissionResponse'
+                type: object
+                properties:
+                  submissions:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ProposalSubmissionResponse'
+                  total:
+                    type: integer
+                    description: Total number of records matching the criteria
+                  totalPages:
+                    type: integer
+                    description: Total number of pages available
+                  currentPage:
+                    type: integer
+                    description: The current page being returned
+        500:
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
 
   /proposalSubmission/profileIds/getByUser:
     get:

@@ -10,6 +10,7 @@ import ConfirmModal from '../UIComponents/ConfirmModal';
 import InputField from '../UIComponents/InputField';
 import Button from '../UIComponents/Button';
 import { useNavigate } from 'react-router-dom';
+import config from '../constants/config.json'
 
 const ViewResearchProfiles = () => {
   const { callApi, loading } = useApi();
@@ -32,7 +33,7 @@ const ViewResearchProfiles = () => {
     const timer = setTimeout(() => {
       setDebouncedSearch(searchTerm);
       setPagination(prev => ({ ...prev, currentPage: 1 }));
-    }, 600);
+    }, config.DEBOUNCING.TIMER);
     return () => clearTimeout(timer);
   }, [searchTerm]);
 

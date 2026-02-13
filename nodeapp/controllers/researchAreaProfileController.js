@@ -1,24 +1,24 @@
 const ResearchAreaProfile = require('../models/researchAreaProfile');
+const config = require('../config/config.json'); // Path to your config json
+const messages = require('../config/messages.json'); // Path to your messages json
 
 const getAllResearchAreaProfiles = async (req, res) => {
     try {
-        const page = parseInt(req.query.page) || 1;
-        const limit = parseInt(req.query.limit) || 5;
+        const page = parseInt(req.query.page) || config.PAGINATION.DEFAULT_PAGE;
+        const limit = parseInt(req.query.limit) || config.PAGINATION.DEFAULT_LIMIT;
         const search = req.query.search || "";
 
-        
         let searchQuery = { isDeleted: false };
 
-        
         if (search) {
             searchQuery.$and = [
                 { isDeleted: false },
                 {
                     $or: [
-                        { title: { $regex: search, $options: 'i' } },
-                        { fieldOfStudy: { $regex: search, $options: 'i' } },
-                        { objective: { $regex: search, $options: 'i' } },
-                        { expectedOutcome: { $regex: search, $options: 'i' } }
+                        { title: { $regex: search, $options: config.SEARCH.REGEX_OPTIONS } },
+                        { fieldOfStudy: { $regex: search, $options: config.SEARCH.REGEX_OPTIONS } },
+                        { objective: { $regex: search, $options: config.SEARCH.REGEX_OPTIONS } },
+                        { expectedOutcome: { $regex: search, $options: config.SEARCH.REGEX_OPTIONS } }
                     ]
                 }
             ];
@@ -31,6 +31,7 @@ const getAllResearchAreaProfiles = async (req, res) => {
             .limit(limit);
 
         const totalRecords = await ResearchAreaProfile.countDocuments(searchQuery);
+        
         res.status(200).json({
             profiles,
             currentPage: page,
@@ -38,14 +39,13 @@ const getAllResearchAreaProfiles = async (req, res) => {
             totalRecords
         });
     } catch (error) {
-        console.log(error);
-        res.status(500).json({ message: error.message });
+        console.error(error);
+        res.status(500).json({ message: error.message || messages.COMMON.SERVER_ERROR });
     }
 };
 
 const getResearchAreaProfileById = async (req, res) => {
     try {
-        
         const profile = await ResearchAreaProfile.findOne({ 
             _id: req.params.id, 
             isDeleted: false 
@@ -54,25 +54,27 @@ const getResearchAreaProfileById = async (req, res) => {
         if (profile) {
             res.status(200).json(profile);
         } else {
-            res.status(404).json({ message: 'Cannot find any research area profile' });
+            res.status(404).json({ message: messages.RESEARCH_PROFILE.NOT_FOUND });
         }
     } catch (error) {
-        res.status(500).json({ message: error.message });
+        res.status(500).json({ message: error.message || messages.COMMON.SERVER_ERROR });
     }
 };
 
 const addResearchAreaProfile = async (req, res) => {
     try {
-        await ResearchAreaProfile.create({...req.body, mentorId: req.user?._id});
-        res.status(200).json({ message: 'Research area profile added successfully' });
+        await ResearchAreaProfile.create({
+            ...req.body, 
+            mentorId: req.user?._id
+        });
+        res.status(200).json({ message: messages.RESEARCH_PROFILE.ADD_SUCCESS });
     } catch (error) {
-        res.status(500).json({ message: error.message });
+        res.status(500).json({ message: error.message || messages.COMMON.SERVER_ERROR });
     }
 };
 
 const updateResearchAreaProfile = async (req, res) => {
     try {
-        // Ensure we are updating an item that isn't soft-deleted
         const profile = await ResearchAreaProfile.findOneAndUpdate(
             { _id: req.params.id, isDeleted: false }, 
             req.body, 
@@ -80,15 +82,14 @@ const updateResearchAreaProfile = async (req, res) => {
         );
 
         if (profile) {
-            res.status(200).json({ message: 'Research area profile updated successfully' });
+            res.status(200).json({ message: messages.RESEARCH_PROFILE.UPDATE_SUCCESS });
         } else {
-            res.status(404).json({ message: 'Cannot find any research area profile' });
+            res.status(404).json({ message: messages.RESEARCH_PROFILE.NOT_FOUND });
         }
     } catch (error) {
-        res.status(500).json({ message: error.message });
+        res.status(500).json({ message: error.message || messages.COMMON.SERVER_ERROR });
     }
 };
-
 
 const deleteResearchAreaProfile = async (req, res) => {
     try {
@@ -102,12 +103,12 @@ const deleteResearchAreaProfile = async (req, res) => {
         );
 
         if (profile) {
-            res.status(200).json({ message: 'Research area profile deleted successfully' });
+            res.status(200).json({ message: messages.RESEARCH_PROFILE.DELETE_SUCCESS });
         } else {
-            res.status(404).json({ message: 'Cannot find any research area profile' });
+            res.status(404).json({ message: messages.RESEARCH_PROFILE.NOT_FOUND });
         }
     } catch (error) {
-        res.status(500).json({ message: error.message });
+        res.status(500).json({ message: error.message || messages.COMMON.SERVER_ERROR });
     }
 };
 
@@ -120,7 +121,7 @@ const getResearchAreaProfilesByMentorId = async (req, res) => {
         
         res.status(200).json(profiles);
     } catch (error) {
-        res.status(500).json({ message: error.message });
+        res.status(500).json({ message: error.message || messages.COMMON.SERVER_ERROR });
     }
 };
 
@@ -132,4 +133,3 @@ module.exports = {
     deleteResearchAreaProfile,
     getResearchAreaProfilesByMentorId
 };
-

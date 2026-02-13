@@ -1,8 +1,7 @@
-
 import React, { useState, useEffect } from 'react';
 import { toast } from 'react-toastify';
 import useApi from '../hooks/useApi';
-import useAuth from '../hooks/useAuth';
+import config from '../constants/config.json';
 
 // UI Components
 import Table from '../UIComponents/Table';
@@ -16,31 +15,52 @@ import ProfileModal from '../UIComponents/ProfileModal';
 
 const MySubmissions = () => {
     const { callApi, loading } = useApi();
-    const { getUserRole } = useAuth();
     
+    // Data States
     const [submissions, setSubmissions] = useState([]);
-    const [filteredData, setFilteredData] = useState([]);
     const [searchTerm, setSearchTerm] = useState('');
+    const [debouncedSearch, setDebouncedSearch] = useState('');
+    
+    // Pagination States
+    const [currentPage, setCurrentPage] = useState(config.PAGINATION.DEFAULT_PAGE);
+    const [totalPages, setTotalPages] = useState(1);
+    const [totalRecords, setTotalRecords] = useState(0);
 
     // Modal States
     const [selectedProfile, setSelectedProfile] = useState(null);
     const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
-    
     const [pdfUrl, setPdfUrl] = useState(null);
     const [isPdfModalOpen, setIsPdfModalOpen] = useState(false);
     const [pdfLoading, setPdfLoading] = useState(false);
-
     const [deleteId, setDeleteId] = useState(null);
     const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
 
-    
+    // 1. Debounce Logic for Search
+    useEffect(() => {
+        const timer = setTimeout(() => {
+            setDebouncedSearch(searchTerm);
+            setCurrentPage(1); // Reset to page 1 on new search
+        }, config.DEBOUNCING.TIMER);
+        return () => clearTimeout(timer);
+    }, [searchTerm]);
 
+    // 2. Fetch Logic (Triggers on Page or Search change)
     const fetchMySubmissions = async () => {
         try {
-            // Note: Backend expects userId in params based on your snippet
-            const data = await callApi(`/proposalSubmission/getByUser`, 'GET');
-            setSubmissions(data);
-            setFilteredData(data);
+            const params = new URLSearchParams({
+                page: currentPage,
+                pageSize: config.PAGINATION.DEFAULT_PAGE_SIZE
+            });
+    
+            if (debouncedSearch.trim() !== "") {
+                params.append('search', debouncedSearch);
+            }
+    
+            const response = await callApi(`/proposalSubmission/getByUser?${params.toString()}`, 'GET');
+            
+            setSubmissions(response.submissions);
+            setTotalPages(response.totalPages);
+            setTotalRecords(response.total);
         } catch (err) {
             toast.error("Failed to load submissions");
         }
@@ -48,21 +68,9 @@ const MySubmissions = () => {
 
     useEffect(() => {
         fetchMySubmissions();
-    }, []);
+    }, [currentPage, debouncedSearch]);
 
-    // Debounced Search Logic
-    useEffect(() => {
-        const timer = setTimeout(() => {
-            const filtered = submissions.filter(item => 
-                item.researchProfileId?.title?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                item.researchProfileId?.fieldOfStudy?.toLowerCase().includes(searchTerm.toLowerCase())
-            );
-            setFilteredData(filtered);
-        }, 500);
-        return () => clearTimeout(timer);
-    }, [searchTerm, submissions]);
-
-    // Action: View Profile (Fetches detail by ID)
+    // Actions
     const handleViewProfile = async (profileId) => {
         try {
             const data = await callApi(`/researchAreaProfile/getById/${profileId}`, 'GET');
@@ -73,7 +81,6 @@ const MySubmissions = () => {
         }
     };
 
-    // Action: View Proposal (Fetches PDF Stream)
     const handleViewProposal = async (submissionId) => {
         setIsPdfModalOpen(true);
         setPdfLoading(true);
@@ -94,32 +101,23 @@ const MySubmissions = () => {
             await callApi(`/proposalSubmission/delete/${deleteId}`, 'DELETE');
             toast.success("Submission deleted");
             setIsDeleteModalOpen(false);
-            fetchMySubmissions();
+            fetchMySubmissions(); // Refresh
         } catch (err) {
             toast.error("Delete failed");
         }
     };
 
-    const statusColors = {
-        1: 'text-gray-600', // Submitted
-        2: 'text-blue-600', // Reviewed
-        3: 'text-green-600', // Accepted
-        4: 'text-red-600'   // Rejected
-    };
-
+    const statusColors = { 1: 'text-gray-600', 2: 'text-blue-600', 3: 'text-green-600', 4: 'text-red-600' };
     const statusLabels = { 1: 'Submitted', 2: 'Reviewed', 3: 'Accepted', 4: 'Rejected' };
 
     return (
         <div className="min-h-screen bg-gray-50 py-10 px-6">
             <div className="max-w-6xl mx-auto bg-white rounded-2xl shadow-lg border border-gray-100 p-10">
-                
-                <h2 className="text-[#005596] text-3xl font-bold text-center mb-10">
-                    My Research Submissions
-                </h2>
+                <h2 className="text-[#005596] text-3xl font-bold text-center mb-10">My Research Submissions</h2>
 
                 <div className="mb-8 w-full max-w-xs">
                     <InputField 
-                        placeholder=""
+                        placeholder="Search by title or field..."
                         registration={{
                             value: searchTerm,
                             onChange: (e) => setSearchTerm(e.target.value)
@@ -128,39 +126,22 @@ const MySubmissions = () => {
                 </div>
 
                 <Table headers={['SNo', 'Title', 'Submission Date', 'Status', 'Action']}>
-                    {filteredData.length > 0 ? (
-                        filteredData.map((item, index) => (
+                    {submissions.length > 0 ? (
+                        submissions.map((item, index) => (
                             <TableRow key={item._id}>
-                                <TableCell>{index + 1}</TableCell>
+                                <TableCell>{(currentPage - 1) * config.PAGINATION.DEFAULT_PAGE_SIZE + (index + 1)}</TableCell>
                                 <TableCell className="font-medium text-gray-700">
-                                    {item.researchProfileId?.title || 'N/A'}
+                                    {item.researchProfile?.title || 'N/A'}
                                 </TableCell>
-                                <TableCell>
-                                    {new Date(item.submissionDate).toLocaleDateString()}
-                                </TableCell>
+                                <TableCell>{new Date(item.submissionDate).toLocaleDateString()}</TableCell>
                                 <TableCell className={`font-bold ${statusColors[item.status]}`}>
                                     {statusLabels[item.status]}
                                 </TableCell>
                                 <TableCell>
                                     <div className="flex gap-2">
-                                        <button 
-                                            onClick={() => handleViewProfile(item.researchProfileId?._id)}
-                                            className="bg-[#005596] text-white px-3 py-1.5 rounded text-[11px] font-semibold hover:bg-[#00447a] transition"
-                                        >
-                                            View Profile
-                                        </button>
-                                        <button 
-                                            onClick={() => handleViewProposal(item._id)}
-                                            className="bg-[#005596] text-white px-3 py-1.5 rounded text-[11px] font-semibold hover:bg-[#00447a] transition"
-                                        >
-                                            View Proposal
-                                        </button>
-                                        <button 
-                                            onClick={() => { setDeleteId(item._id); setIsDeleteModalOpen(true); }}
-                                            className="bg-red-500 text-white px-3 py-1.5 rounded text-[11px] font-semibold hover:bg-red-600 transition"
-                                        >
-                                            Delete
-                                        </button>
+                                        <button onClick={() => handleViewProfile(item.researchProfileId)} className="bg-[#005596] text-white px-3 py-1.5 rounded text-[11px] font-semibold hover:bg-[#00447a]">View Profile</button>
+                                        <button onClick={() => handleViewProposal(item._id)} className="bg-[#005596] text-white px-3 py-1.5 rounded text-[11px] font-semibold hover:bg-[#00447a]">View Proposal</button>
+                                        <button onClick={() => { setDeleteId(item._id); setIsDeleteModalOpen(true); }} className="bg-red-500 text-white px-3 py-1.5 rounded text-[11px] font-semibold hover:bg-red-600">Delete</button>
                                     </div>
                                 </TableCell>
                             </TableRow>
@@ -174,41 +155,32 @@ const MySubmissions = () => {
                     )}
                 </Table>
 
-                {/* Pagination Placeholder matching screenshot */}
+                {/* Pagination Controls */}
                 <div className="mt-8 flex justify-center items-center gap-4">
-                    <Button className="!w-20 !py-1 !bg-[#005596]" disabled>Prev</Button>
-                    <span className="text-sm font-medium text-gray-600">Page 1 of 1</span>
-                    <Button className="!w-20 !py-1 !bg-[#005596]" disabled>Next</Button>
+                    <Button 
+                        className="!w-20 !py-1 !bg-[#005596]" 
+                        disabled={currentPage === 1 || loading}
+                        onClick={() => setCurrentPage(prev => prev - 1)}
+                    >
+                        Prev
+                    </Button>
+                    <span className="text-sm font-medium text-gray-600">
+                        Page {currentPage} of {totalPages || 1}
+                    </span>
+                    <Button 
+                        className="!w-20 !py-1 !bg-[#005596]" 
+                        disabled={currentPage === totalPages || totalPages === 0 || loading}
+                        onClick={() => setCurrentPage(prev => prev + 1)}
+                    >
+                        Next
+                    </Button>
                 </div>
             </div>
 
-            {/* Modals */}
-            <ProfileModal 
-                isOpen={isProfileModalOpen} 
-                onClose={() => setIsProfileModalOpen(false)} 
-                profile={selectedProfile} 
-            />
-
-            <PdfModal 
-                isOpen={isPdfModalOpen}
-                onClose={() => {
-                    setIsPdfModalOpen(false);
-                    if (pdfUrl) URL.revokeObjectURL(pdfUrl);
-                    setPdfUrl(null);
-                }}
-                pdfUrl={pdfUrl}
-                loading={pdfLoading}
-                title="Research Proposal"
-            />
-
-            <ConfirmModal 
-                isOpen={isDeleteModalOpen}
-                onClose={() => setIsDeleteModalOpen(false)}
-                onConfirm={handleDelete}
-                loading={loading}
-                title="Delete Submission"
-                message="Are you sure you want to delete this submission?"
-            />
+            {/* Modals remain the same... */}
+            <ProfileModal isOpen={isProfileModalOpen} onClose={() => setIsProfileModalOpen(false)} profile={selectedProfile} />
+            <PdfModal isOpen={isPdfModalOpen} onClose={() => { setIsPdfModalOpen(false); if (pdfUrl) URL.revokeObjectURL(pdfUrl); setPdfUrl(null); }} pdfUrl={pdfUrl} loading={pdfLoading} title="Research Proposal" />
+            <ConfirmModal isOpen={isDeleteModalOpen} onClose={() => setIsDeleteModalOpen(false)} onConfirm={handleDelete} loading={loading} title="Delete Submission" message="Are you sure you want to delete this submission?" />
         </div>
     );
 };
