@@ -1,5 +1,3 @@
-import React from 'react'
-
 const Button = ({ children, onClick, type = "button", className = "", disabled, ...props }) => (
   <button
     type={type}
