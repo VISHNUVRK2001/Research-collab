@@ -76,21 +76,8 @@ const ProposalSubmissions = () => {
         setViewingResearcher(item.userName);
         setIsPdfModalOpen(true);
         setPdfLoading(true);
-        try {
-            const blobData = await callApi(
-                `/proposalSubmission/view-proposalFile/${item._id}`,
-                'GET',
-                null,
-                { responseType: 'blob' }
-            );
-            const url = URL.createObjectURL(blobData);
-            setPdfUrl(url);
-        } catch (err) {
-            toast.error("Error loading PDF file");
-            setIsPdfModalOpen(false);
-        } finally {
-            setPdfLoading(false);
-        }
+        setPdfUrl(item.proposalFile);
+        setPdfLoading(false);
     };
 
     const closePdfModal = () => {

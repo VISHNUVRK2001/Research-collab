@@ -81,19 +81,11 @@ const MySubmissions = () => {
         }
     };
 
-    const handleViewProposal = async (submissionId) => {
+    const handleViewProposal = async (url) => {
         setIsPdfModalOpen(true);
         setPdfLoading(true);
-        try {
-            const blob = await callApi(`/proposalSubmission/view-proposalFile/${submissionId}`, 'GET', null, { responseType: 'blob' });
-            const url = URL.createObjectURL(blob);
-            setPdfUrl(url);
-        } catch (err) {
-            toast.error("Error loading PDF");
-            setIsPdfModalOpen(false);
-        } finally {
-            setPdfLoading(false);
-        }
+        setPdfUrl(url);
+        setPdfLoading(false);
     };
 
     const handleDelete = async () => {
@@ -140,7 +132,7 @@ const MySubmissions = () => {
                                 <TableCell>
                                     <div className="flex gap-2">
                                         <button onClick={() => handleViewProfile(item.researchProfileId)} className="bg-[#005596] text-white px-3 py-1.5 rounded text-[11px] font-semibold hover:bg-[#00447a]">View Profile</button>
-                                        <button onClick={() => handleViewProposal(item._id)} className="bg-[#005596] text-white px-3 py-1.5 rounded text-[11px] font-semibold hover:bg-[#00447a]">View Proposal</button>
+                                        <button onClick={() => handleViewProposal(item.proposalFile)} className="bg-[#005596] text-white px-3 py-1.5 rounded text-[11px] font-semibold hover:bg-[#00447a]">View Proposal</button>
                                         <button onClick={() => { setDeleteId(item._id); setIsDeleteModalOpen(true); }} disabled={item.status !== 1}
                                             className={`${item.status === 1 ? 'bg-red-500 hover:bg-red-600' : 'bg-gray-300 cursor-not-allowed'} text-white px-3 py-1.5 rounded text-[11px] font-semibold transition`}>Delete</button>
                                     </div>
