@@ -2,9 +2,9 @@ const ResearchAreaProfile = require('../models/researchAreaProfile');
 
 const getAllResearchAreaProfiles = async (req, res) => {
     try {
-        const page = parseInt(req.query?.page) || 1;
-        const limit = parseInt(req.query?.limit) || 5;
-        const search = req.query?.search || "";
+        const page = parseInt(req.query.page) || 1;
+        const limit = parseInt(req.query.limit) || 5;
+        const search = req.query.search || "";
 
         
         let searchQuery = { isDeleted: false };
@@ -38,6 +38,7 @@ const getAllResearchAreaProfiles = async (req, res) => {
             totalRecords
         });
     } catch (error) {
+        console.log(error);
         res.status(500).json({ message: error.message });
     }
 };

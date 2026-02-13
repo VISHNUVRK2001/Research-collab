@@ -1,0 +1,497 @@
+openapi: 3.0.0
+info:
+  title: Research Management API
+  version: 1.0.0
+  description: API for Mentor and Researcher management
+
+servers:
+  - url: http://localhost:8080
+    description: Local server
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    UserSignup:
+      type: object
+      required:
+        - username
+        - email
+        - mobile
+        - password
+        - role
+      properties:
+        username:
+          type: string
+        email:
+          type: string
+          format: email
+        mobile:
+          type: string
+          pattern: '^[0-9]{10}$'
+        password:
+          type: string
+          minLength: 6
+        role:
+          type: string
+          enum: [mentor, researcher]
+
+    UserLogin:
+      type: object
+      required:
+        - email
+        - password
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+
+    StandardResponse:
+      type: object
+      properties:
+        message:
+          type: string
+
+    ResearchAreaProfileInput:
+      type: object
+      required:
+        - title
+        - fieldOfStudy
+        - objective
+        - collaborationType
+        - expectedOutcome
+      properties:
+        title:
+          type: string
+        fieldOfStudy:
+          type: string
+        objective:
+          type: string
+        collaborationType:
+          type: string
+          enum: ['short-term', 'long-term', 'thesis support', 'publication-only']
+        expectedOutcome:
+          type: string
+
+    ResearchAreaProfileResponse:
+      allOf:
+        - $ref: '#/components/schemas/ResearchAreaProfileInput'
+        - type: object
+          properties:
+            _id:
+              type: string
+            mentorId:
+              oneOf:
+                - type: string
+                - type: object
+                  properties:
+                    username: { type: string }
+                    email: { type: string }
+            isDeleted:
+              type: boolean
+            createdAt:
+              type: string
+              format: date-time
+            updatedAt:
+              type: string
+              format: date-time
+    
+    ProposalSubmissionResponse:
+      type: object
+      properties:
+        _id: { type: string }
+        userId: { type: string }
+        userName: { type: string }
+        researchProfileId: 
+          oneOf:
+            - type: string
+            - $ref: '#/components/schemas/ResearchAreaProfileResponse'
+        submissionDate: { type: string, format: date-time }
+        priorExperience: { type: string }
+        proposalSummary: { type: string }
+        contributionPlan: { type: string }
+        expectedTimeline: { type: string }
+        status: { type: integer }
+        proposalFile: { type: string }
+        isDeleted: { type: boolean }
+
+paths:
+  /user/signup:
+    post:
+      summary: Register a new user
+      tags: [User]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserSignup'
+      responses:
+        200:
+          description: User registered successfully
+        400:
+          description: Validation error or duplicate key
+
+  /user/login:
+    post:
+      summary: Authenticate user and get token
+      tags: [User]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserLogin'
+      responses:
+        200:
+          description: Login successful
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  username:
+                    type: string
+                  token:
+                    type: string
+        401:
+          description: Invalid credentials
+  /researchAreaProfile/getAll:
+    get:
+      summary: Get all research area profiles (with pagination and search)
+      tags: [ResearchAreaProfile]
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: query
+          name: page
+          schema:
+            type: integer
+            default: 1
+        - in: query
+          name: limit
+          schema:
+            type: integer
+            default: 5
+        - in: query
+          name: search
+          allowEmptyValue: true
+          schema:
+            type: string
+            default: ""
+      responses:
+        200:
+          description: List of profiles and pagination info
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  profiles:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ResearchAreaProfileResponse'
+                  currentPage:
+                    type: integer
+                  totalPages:
+                    type: integer
+                  totalRecords:
+                    type: integer
+
+  /researchAreaProfile/add:
+    post:
+      summary: Add a new research area profile (Mentors only)
+      tags: [ResearchAreaProfile]
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ResearchAreaProfileInput'
+      responses:
+        200:
+          description: Profile created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StandardResponse'
+
+  /researchAreaProfile/getById/{id}:
+    get:
+      summary: Get profile by ID
+      tags: [ResearchAreaProfile]
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        200:
+          description: Profile details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResearchAreaProfileResponse'
+        404:
+          description: Profile not found
+
+  /researchAreaProfile/getByMentor/{mentorId}:
+    get:
+      summary: Get profiles by Mentor ID
+      tags: [ResearchAreaProfile]
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: mentorId
+          required: true
+          schema:
+            type: string
+      responses:
+        200:
+          description: List of profiles for specific mentor
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ResearchAreaProfileResponse'
+
+  /researchAreaProfile/update/{id}:
+    put:
+      summary: Update a profile (Mentors only)
+      tags: [ResearchAreaProfile]
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ResearchAreaProfileInput'
+      responses:
+        200:
+          description: Updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StandardResponse'
+
+  /researchAreaProfile/delete/{id}:
+    delete:
+      summary: Soft delete a profile (Mentors only)
+      tags: [ResearchAreaProfile]
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        200:
+          description: Deleted successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StandardResponse'
+    
+  /proposalSubmission/getAll:
+    post:
+      summary: Get all proposal submissions (Mentor only)
+      tags: [ProposalSubmission]
+      security:
+        - bearerAuth: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                page: { type: integer, default: 1 }
+                pageSize: { type: integer, default: 5 }
+                searchValue: { type: string, default: "" }
+                sortBy: { type: string, default: "submissionDate" }
+                sortValue: { type: integer, enum: [1, -1], default: -1 }
+                statusFilter: { type: integer, default: -1 }
+      responses:
+        200:
+          description: List of submissions with total count
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ProposalSubmissionResponse'
+                  total:
+                    type: integer
+
+  /proposalSubmission/add:
+    post:
+      summary: Submit a new proposal (Includes File Upload)
+      tags: [ProposalSubmission]
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                researchProfileId: { type: string }
+                priorExperience: { type: string }
+                proposalSummary: { type: string }
+                contributionPlan: { type: string }
+                expectedTimeline: { type: string }
+                proposalFile:
+                  type: string
+                  format: binary
+      responses:
+        200:
+          description: Proposal submitted successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StandardResponse'
+
+  /proposalSubmission/view-proposalFile/{id}:
+    get:
+      summary: View/Stream the PDF proposal file
+      tags: [ProposalSubmission]
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        200:
+          description: PDF file stream
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+
+  /proposalSubmission/getById/{id}:
+    get:
+      summary: Get submission by ID
+      tags: [ProposalSubmission]
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        200:
+          description: Submission details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProposalSubmissionResponse'
+
+  /proposalSubmission/getByUser:
+    get:
+      summary: Get current user's submissions
+      tags: [ProposalSubmission]
+      security:
+        - bearerAuth: []
+      responses:
+        200:
+          description: List of user submissions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ProposalSubmissionResponse'
+
+  /proposalSubmission/profileIds/getByUser:
+    get:
+      summary: Get only research profile IDs submitted by current user
+      tags: [ProposalSubmission]
+      security:
+        - bearerAuth: []
+      responses:
+        200:
+          description: List of profile IDs
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    _id: { type: string }
+                    researchProfileId: { type: string }
+
+  /proposalSubmission/update/{id}:
+    put:
+      summary: Update submission details
+      tags: [ProposalSubmission]
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                status: { type: integer }
+                proposalSummary: { type: string }
+                contributionPlan: { type: string }
+      responses:
+        200:
+          description: Updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StandardResponse'
+
+  /proposalSubmission/delete/{id}:
+    delete:
+      summary: Soft delete submission
+      tags: [ProposalSubmission]
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        200:
+          description: Deleted successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StandardResponse'

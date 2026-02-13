@@ -178,6 +178,7 @@ const addProposalSubmission = async (req, res) => {
         await ProposalSubmission.create(proposalData);
         res.status(200).json({ message: 'Proposal submission added successfully' });
     } catch (error) {
+        console.log(error);
         res.status(500).json({ message: error.message });
     }
 };

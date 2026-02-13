@@ -32,3 +32,8 @@ https://8080-dadeedfdcfcfdcccddeffebffdbedbfd.premiumproject.examly.io/user/logi
   "email": "mentor1234@gmail.com",
   "password": "menpasss@123"
 }
+
+
+npm install multer multer-s3 @aws-sdk/client-s3
+
+npm install swagger-ui-express express-openapi-validator yamljs
