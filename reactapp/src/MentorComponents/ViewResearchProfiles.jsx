@@ -1,59 +1,66 @@
 import React, { useEffect, useState } from 'react';
 import { toast } from 'react-toastify';
 import useApi from '../hooks/useApi';
+import useAuth from '../hooks/useAuth';
 
-// UI Components
 import Table from '../UIComponents/Table';
 import TableRow from '../UIComponents/TableRow';
 import TableCell from '../UIComponents/TableCell';
 import ConfirmModal from '../UIComponents/ConfirmModal';
-import InputField from '../UIComponents/InputField'; // Your UI Input
-import Button from '../UIComponents/Button';      // Your UI Button
+import InputField from '../UIComponents/InputField';
+import Button from '../UIComponents/Button';
 import { useNavigate } from 'react-router-dom';
 
 const ViewResearchProfiles = () => {
   const { callApi, loading } = useApi();
-  
+  const { getUserRole } = useAuth(); 
+  const navigate = useNavigate();
+
   const [profiles, setProfiles] = useState([]);
   const [pagination, setPagination] = useState({ currentPage: 1, totalPages: 1 });
-  
   const [searchTerm, setSearchTerm] = useState('');
   const [debouncedSearch, setDebouncedSearch] = useState('');
   
+  const [submittedProfileIds, setSubmittedProfileIds] = useState([]);
+
   const [selectedId, setSelectedId] = useState(null);
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
 
-  const navigate = useNavigate()
+  const role = getUserRole();
 
-  // 1. Handle Debouncing logic
   useEffect(() => {
     const timer = setTimeout(() => {
       setDebouncedSearch(searchTerm);
-      setPagination(prev => ({ ...prev, currentPage: 1 })); // Reset to page 1 on search
-    }, 600); // 600ms delay
-
+      setPagination(prev => ({ ...prev, currentPage: 1 }));
+    }, 600);
     return () => clearTimeout(timer);
   }, [searchTerm]);
 
-  // 2. Fetch Data from Backend (Server-side Search & Pagination)
-  const fetchProfiles = async () => {
+  const fetchData = async () => {
     try {
+      // 1. Fetch Research Profiles
       const url = `/researchAreaProfile/getAll?page=${pagination.currentPage}&limit=5&search=${debouncedSearch}`;
       const data = await callApi(url, 'GET');
-      
       setProfiles(data.profiles);
       setPagination({
         currentPage: data.currentPage,
         totalPages: data.totalPages
       });
+
+      // 2. If Researcher, fetch their specific submissions to toggle "Submitted" button
+      if (role === 'researcher') { 
+        const submissions = await callApi(`/proposalSubmission/profileIds/getByUser`, 'GET');
+        const submissionIds = submissions.map(data => data.researchProfileId)
+        
+        setSubmittedProfileIds(submissionIds);
+      }
     } catch (err) {
-      toast.error("Failed to load profiles");
+      toast.error("Failed to load data");
     }
   };
 
-  // Trigger fetch when page or debounced search changes
   useEffect(() => {
-    fetchProfiles();
+    fetchData();
   }, [pagination.currentPage, debouncedSearch]);
 
   const confirmDelete = async () => {
@@ -61,7 +68,7 @@ const ViewResearchProfiles = () => {
       await callApi(`/researchAreaProfile/delete/${selectedId}`, 'DELETE');
       toast.success("Profile deleted");
       setIsDeleteModalOpen(false);
-      fetchProfiles(); 
+      fetchData(); 
     } catch (err) {
       toast.error("Delete failed");
     }
@@ -73,13 +80,10 @@ const ViewResearchProfiles = () => {
         
         <h2 className="text-[#005596] text-3xl font-bold text-center mb-8">Research Topics</h2>
 
-        {/* Search Bar using your InputField */}
         <div className="mb-6 w-full max-w-sm">
           <InputField
             placeholder="Search by any field..."
             value={searchTerm}
-            // Since your InputField uses 'registration' for react-hook-form, 
-            // we pass a custom object to mimic it for a controlled input.
             registration={{
               onChange: (e) => setSearchTerm(e.target.value),
               value: searchTerm
@@ -89,31 +93,59 @@ const ViewResearchProfiles = () => {
 
         <Table headers={['Title', 'Field of Study', 'Collaboration', 'Outcome', 'Objective', 'Action']}>
           {profiles.length > 0 ? (
-            profiles.map((item) => (
-              <TableRow key={item._id}>
-                <TableCell className="font-semibold">{item.title}</TableCell>
-                <TableCell>{item.fieldOfStudy}</TableCell>
-                <TableCell className="capitalize">{item.collaborationType}</TableCell>
-                <TableCell>{item.expectedOutcome}</TableCell>
-                <TableCell className="max-w-xs truncate">{item.objective}</TableCell>
-                <TableCell>
-                  <div className="flex flex-col gap-2">
-                    <Button 
-                       className="!py-1 !text-xs" 
-                       onClick={() => navigate(`/add-topic/${item._id}`)} 
-                    >
-                      Edit
-                    </Button>
-                    <Button 
-                      onClick={() => { setSelectedId(item._id); setIsDeleteModalOpen(true); }}
-                      className="!py-1 w-full bg-red-500 hover:bg-red-600 text-white font-semibold rounded-md text-xs transition"
-                    >
-                      Delete
-                    </Button>
-                  </div>
-                </TableCell>
-              </TableRow>
-            ))
+            profiles.map((item) => {
+              const isAlreadySubmitted = submittedProfileIds.includes(item._id);
+
+              return (
+                <TableRow key={item._id}>
+                  <TableCell className="font-semibold">{item.title}</TableCell>
+                  <TableCell>{item.fieldOfStudy}</TableCell>
+                  <TableCell className="capitalize">{item.collaborationType}</TableCell>
+                  <TableCell>{item.expectedOutcome}</TableCell>
+                  <TableCell className="max-w-xs truncate">{item.objective}</TableCell>
+                  <TableCell>
+                    <div className="flex flex-col gap-2">
+                      {/* ROLE LOGIC: MENTOR */}
+                      {role === 'mentor' && (
+                        <>
+                          <Button 
+                            className="!py-1 !text-xs" 
+                            onClick={() => navigate(`/add-topic/${item._id}`)} 
+                          >
+                            Edit
+                          </Button>
+                          <Button 
+                            onClick={() => { setSelectedId(item._id); setIsDeleteModalOpen(true); }}
+                            className="!py-1 w-full bg-red-500 hover:bg-red-600 text-white font-semibold rounded-md text-xs transition"
+                          >
+                            Delete
+                          </Button>
+                        </>
+                      )}
+
+                      {/* ROLE LOGIC: RESEARCHER */}
+                      {role === 'researcher' && (
+                        isAlreadySubmitted ? (
+                          <Button 
+                            className="!py-1 !text-xs bg-gray-400 cursor-not-allowed" 
+                            disabled
+                          >
+                            Submitted
+                          </Button>
+                        ) : (
+                          <Button 
+                            className="!py-1 !text-xs bg-green-600 hover:bg-green-700" 
+                            onClick={() => navigate(`/submit-proposal/${item._id}`)}
+                          >
+                            Submit Proposal
+                          </Button>
+                        )
+                      )}
+                    </div>
+                  </TableCell>
+                </TableRow>
+              );
+            })
           ) : (
             <TableRow>
               <TableCell colSpan="6" className="text-center py-10">
@@ -123,7 +155,6 @@ const ViewResearchProfiles = () => {
           )}
         </Table>
 
-        {/* Pagination using your Button Component */}
         <div className="mt-10 flex justify-center items-center gap-4">
           <Button
             className="!w-24 !py-1.5"
