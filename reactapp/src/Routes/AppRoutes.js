@@ -13,7 +13,7 @@ import ProposalSubmissions from '../MentorComponents/ProposalSubmissions';
 // Researcher Components
 import SubmitProposal from '../ResearcherComponents/SubmitProposal';
 import MySubmissions from '../ResearcherComponents/MySubmissions';
-import PrivateRoute from '../Components/PrivateRoute';
+import ForgotPassword from '../Components/ForgotPassword';
 
 const AppRoutes = () => {
   return (
@@ -21,6 +21,7 @@ const AppRoutes = () => {
       {/* 1. PUBLIC ROUTES: Everyone can access */}
       <Route path="/login" element={<Login />} />
       <Route path="/signup" element={<Signup />} />
+      <Route path="/forgot-password" element={<ForgotPassword />} />
 
       {/* 2. SHARED PROTECTED ROUTES: Both Mentor and Researcher */}
       <Route element={<PrivateRoute allowedRoles={['mentor', 'researcher']} />}>
