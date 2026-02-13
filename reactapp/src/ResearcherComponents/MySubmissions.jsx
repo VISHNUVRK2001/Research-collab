@@ -141,7 +141,8 @@ const MySubmissions = () => {
                                     <div className="flex gap-2">
                                         <button onClick={() => handleViewProfile(item.researchProfileId)} className="bg-[#005596] text-white px-3 py-1.5 rounded text-[11px] font-semibold hover:bg-[#00447a]">View Profile</button>
                                         <button onClick={() => handleViewProposal(item._id)} className="bg-[#005596] text-white px-3 py-1.5 rounded text-[11px] font-semibold hover:bg-[#00447a]">View Proposal</button>
-                                        <button onClick={() => { setDeleteId(item._id); setIsDeleteModalOpen(true); }} className="bg-red-500 text-white px-3 py-1.5 rounded text-[11px] font-semibold hover:bg-red-600">Delete</button>
+                                        <button onClick={() => { setDeleteId(item._id); setIsDeleteModalOpen(true); }} disabled={item.status !== 1}
+                                            className={`${item.status === 1 ? 'bg-red-500 hover:bg-red-600' : 'bg-gray-300 cursor-not-allowed'} text-white px-3 py-1.5 rounded text-[11px] font-semibold transition`}>Delete</button>
                                     </div>
                                 </TableCell>
                             </TableRow>
