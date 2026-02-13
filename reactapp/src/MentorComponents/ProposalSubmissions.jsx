@@ -8,22 +8,24 @@ import TableRow from '../UIComponents/TableRow';
 import TableCell from '../UIComponents/TableCell';
 import InputField from '../UIComponents/InputField';
 import Button from '../UIComponents/Button';
-import PdfModal from '../UIComponents/PdfModal'; // Import the new Modal
+import PdfModal from '../UIComponents/PdfModal';
+import config from '../constants/config.json';
 
 const ProposalSubmissions = () => {
     const { callApi, loading } = useApi();
     const [submissions, setSubmissions] = useState([]);
     const [total, setTotal] = useState(0);
-    
+
     // Modal States
     const [isPdfModalOpen, setIsPdfModalOpen] = useState(false);
     const [pdfUrl, setPdfUrl] = useState(null);
     const [pdfLoading, setPdfLoading] = useState(false);
     const [viewingResearcher, setViewingResearcher] = useState('');
 
+    // State for API Parameters
     const [params, setParams] = useState({
-        page: 1,
-        pageSize: 5,
+        page: config.PAGINATION.DEFAULT_PAGE,
+        pageSize: config.PAGINATION.DEFAULT_PAGE_SIZE,
         searchValue: '',
         statusFilter: -1,
         sortBy: 'submissionDate',
@@ -32,6 +34,9 @@ const ProposalSubmissions = () => {
 
     const [searchTerm, setSearchTerm] = useState('');
 
+    // Derived State: Calculate total pages
+    const totalPages = Math.ceil(total / params.pageSize) || 1;
+
     const statusMap = {
         1: { label: 'Submitted', color: 'text-gray-600' },
         2: { label: 'Reviewed', color: 'text-blue-600' },
@@ -39,43 +44,45 @@ const ProposalSubmissions = () => {
         4: { label: 'Rejected', color: 'text-red-600' }
     };
 
+    // 1. Fetch data whenever params change (page, search, etc.)
+    const fetchSubmissions = async () => {
+        try {
+            const response = await callApi('/proposalSubmission/getAll', 'POST', params);
+            setSubmissions(response.data);
+            setTotal(response.total);
+        } catch (err) {
+            toast.error("Failed to fetch submissions");
+        }
+    };
+
     useEffect(() => {
-        const fetchSubmissions = async () => {
-            try {
-                const response = await callApi('/proposalSubmission/getAll', 'POST', params);
-                setSubmissions(response.data);
-                setTotal(response.total);
-            } catch (err) {
-                toast.error("Failed to fetch submissions");
-            }
-        };
         fetchSubmissions();
     }, [params]);
 
+    // 2. Debounce Search Logic
     useEffect(() => {
         const delayDebounceFn = setTimeout(() => {
-            setParams(prev => ({ ...prev, searchValue: searchTerm, page: 1 }));
-        }, 600);
+            setParams(prev => ({ 
+                ...prev, 
+                searchValue: searchTerm, 
+                page: 1 // Reset to page 1 on new search
+            }));
+        }, config.DEBOUNCING.TIMER);
         return () => clearTimeout(delayDebounceFn);
     }, [searchTerm]);
 
-    // Function to handle viewing the PDF
+    // Actions
     const handleViewPdf = async (item) => {
         setViewingResearcher(item.userName);
         setIsPdfModalOpen(true);
         setPdfLoading(true);
-        setPdfUrl(null);
-
         try {
-            // Use your existing callApi hook!
             const blobData = await callApi(
-                `/proposalSubmission/view-proposalFile/${item._id}`, 
-                'GET', 
-                null, 
-                { responseType: 'blob' } // <--- Passing the blob header/config here
+                `/proposalSubmission/view-proposalFile/${item._id}`,
+                'GET',
+                null,
+                { responseType: 'blob' }
             );
-
-        // Since callApi returns response.data, blobData is now a raw Blob
             const url = URL.createObjectURL(blobData);
             setPdfUrl(url);
         } catch (err) {
@@ -86,24 +93,32 @@ const ProposalSubmissions = () => {
         }
     };
 
-    // Clean up memory when modal closes
     const closePdfModal = () => {
         setIsPdfModalOpen(false);
-        if (pdfUrl) {
-            URL.revokeObjectURL(pdfUrl); // Free memory
-            setPdfUrl(null);
-        }
+        if (pdfUrl) URL.revokeObjectURL(pdfUrl);
+        setPdfUrl(null);
     };
 
     const handleUpdateStatus = async (id, newStatus) => {
         try {
             await callApi(`/proposalSubmission/update/${id}`, 'PUT', { status: newStatus });
             toast.success(`Proposal ${statusMap[newStatus].label} successfully`);
-            const response = await callApi('/proposalSubmission/getAll', 'POST', params);
-            setSubmissions(response.data);
-            setTotal(response.total);
+            fetchSubmissions(); // Refresh current view
         } catch (err) {
             toast.error("Update failed");
+        }
+    };
+
+    // Pagination Handlers
+    const handlePrev = () => {
+        if (params.page > 1) {
+            setParams(prev => ({ ...prev, page: prev.page - 1 }));
+        }
+    };
+
+    const handleNext = () => {
+        if (params.page < totalPages) {
+            setParams(prev => ({ ...prev, page: prev.page + 1 }));
         }
     };
 
@@ -116,7 +131,7 @@ const ProposalSubmissions = () => {
 
                 <div className="flex gap-4 mb-6 items-center">
                     <div className="w-64">
-                        <InputField 
+                        <InputField
                             placeholder="Search by Researcher..."
                             registration={{
                                 value: searchTerm,
@@ -124,7 +139,6 @@ const ProposalSubmissions = () => {
                             }}
                         />
                     </div>
-                    {/* ... SelectField same as before ... */}
                 </div>
 
                 <Table headers={['Researcher Name', 'Field of Study', 'Objective', 'Submission Date', 'Status', 'Action']}>
@@ -140,14 +154,12 @@ const ProposalSubmissions = () => {
                                 </TableCell>
                                 <TableCell>
                                     <div className="flex gap-2 flex-wrap max-w-[250px]">
-                                        <button 
+                                        <button
                                             className="bg-gray-100 text-gray-700 px-3 py-1 rounded text-xs hover:bg-gray-200 transition font-semibold"
-                                            onClick={() => handleViewPdf(item)} // Call view handler
+                                            onClick={() => handleViewPdf(item)}
                                         >
                                             View
                                         </button>
-                                        
-                                        {/* Status buttons logic same as before... */}
                                         {item.status === 1 && (
                                             <Button className="!py-1 !px-2 !text-[10px] !w-auto !bg-blue-500" onClick={() => handleUpdateStatus(item._id, 2)}>Review</Button>
                                         )}
@@ -170,11 +182,31 @@ const ProposalSubmissions = () => {
                     )}
                 </Table>
 
-                {/* Pagination same as before ... */}
+                {/* Pagination Controls */}
+                <div className="mt-10 flex justify-center items-center gap-4">
+                    <Button
+                        className="!w-24 !py-1.5 !bg-[#005596]"
+                        disabled={params.page === 1 || loading}
+                        onClick={handlePrev}
+                    >
+                        Prev
+                    </Button>
+
+                    <span className="text-sm font-bold text-gray-600">
+                        Page {params.page} of {totalPages}
+                    </span>
+
+                    <Button
+                        className="!w-24 !py-1.5 !bg-[#005596]"
+                        disabled={params.page >= totalPages || loading}
+                        onClick={handleNext}
+                    >
+                        Next
+                    </Button>
+                </div>
             </div>
 
-            {/* PDF Viewer Modal */}
-            <PdfModal 
+            <PdfModal
                 isOpen={isPdfModalOpen}
                 onClose={closePdfModal}
                 pdfUrl={pdfUrl}

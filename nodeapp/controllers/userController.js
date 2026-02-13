@@ -1,12 +1,10 @@
 const User = require('../models/userModel');
 const { generateToken } = require('../authUtils');
-
+const messages = require('../config/messages.json');
 
 const getUserByEmailAndPassword = async (req, res) => {
     try {
         const { email, password } = req.body;
-
-       
         const user = await User.findOne({ email });
 
         if (user && await user.comparePassword(password)) {
@@ -16,36 +14,36 @@ const getUserByEmailAndPassword = async (req, res) => {
                 token
             });
         } else {
-            res.status(401).json({ message: 'Invalid email or password' });
+            res.status(401).json({ message: messages.AUTH.LOGIN_FAILED });
         }
     } catch (error) {
-        console.log(error.message);
-        res.status(500).json({ message: error.message });
+        res.status(500).json({ message: messages.COMMON.SERVER_ERROR });
     }
 };
 
 const addUser = async (req, res) => {
     try {
         const newUser = await User.create(req.body);
-        
         res.status(200).json({ 
-            message: 'User registered successfully',
+            message: messages.AUTH.REGISTER_SUCCESS,
             userId: newUser._id 
         });
     } catch (error) {
-        //  Duplicate Key Error (code 11000)
+        // Handle Duplicate Key Error (Mongo Error 11000)
         if (error.code === 11000) {
             const field = Object.keys(error.keyValue)[0];
-            return res.status(400).json({ message: `This ${field} is already registered.` });
+            return res.status(400).json({ 
+                message: `This ${field} ${messages.AUTH.DUPLICATE_FIELD}` 
+            });
         }
         
-        // Handle Validation Errors (e.g., wrong role, short password, invalid email)
+        // Handle Mongoose Validation Errors
         if (error.name === 'ValidationError') {
-            const messages = Object.values(error.errors).map(val => val.message);
-            return res.status(400).json({ message: messages[0] });
+            const firstErrorMessage = Object.values(error.errors).map(val => val.message)[0];
+            return res.status(400).json({ message: firstErrorMessage });
         }
 
-        res.status(500).json({ message: error.message });
+        res.status(500).json({ message: messages.COMMON.SERVER_ERROR });
     }
 };
 

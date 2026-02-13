@@ -1,0 +1,37 @@
+{
+  "PROPOSAL": {
+    "ADD_SUCCESS": "Proposal submission added successfully",
+    "UPDATE_SUCCESS": "Proposal submission updated successfully",
+    "DELETE_SUCCESS": "Proposal submission deleted successfully",
+    "NOT_FOUND": "Cannot find any proposal submission",
+    "FILE_NOT_FOUND": "File not found or has been deleted",
+    "S3_RETRIEVAL_ERROR": "Error retrieving file from storage"
+  },
+  "RESEARCH_PROFILE": {
+    "ADD_SUCCESS": "Research area profile added successfully",
+    "UPDATE_SUCCESS": "Research area profile updated successfully",
+    "DELETE_SUCCESS": "Research area profile deleted successfully",
+    "NOT_FOUND": "Cannot find any research area profile"
+  },
+  "AUTH": {
+    "LOGIN_FAILED": "Invalid email or password",
+    "REGISTER_SUCCESS": "User registered successfully",
+    "DUPLICATE_FIELD": "is already registered.",
+    "VALIDATION_ERROR": "Validation failed",
+    "VALIDATION": {
+      "USERNAME_REQ": "Username is required",
+      "EMAIL_REQ": "Email is required",
+      "EMAIL_INVALID": "Please provide a valid email address",
+      "MOBILE_REQ": "Mobile number is required",
+      "MOBILE_INVALID": "Mobile number must be exactly 10 digits",
+      "PASSWORD_REQ": "Password is required",
+      "PASSWORD_MIN": "Password must be at least 6 characters long",
+      "ROLE_REQ": "Role is required",
+      "ROLE_INVALID": "is not a valid role"
+    }
+  },
+  "COMMON": {
+    "SERVER_ERROR": "An internal server error occurred",
+    "UNAUTHORIZED": "Unauthorized access"
+  }
+}

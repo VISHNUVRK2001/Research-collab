@@ -1,0 +1,10 @@
+{
+    "DEBOUNCING": {
+        "TIMER": 600
+    },
+    "PAGINATION": {
+        "DEFAULT_PAGE": 1,
+        "DEFAULT_PAGE_SIZE": 5,
+        "DEFAULT_LIMIT": 5
+      }
+}
