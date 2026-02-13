@@ -11,16 +11,11 @@ const getAllResearchAreaProfiles = async (req, res) => {
         let searchQuery = { isDeleted: false };
 
         if (search) {
-            searchQuery.$and = [
-                { isDeleted: false },
-                {
-                    $or: [
-                        { title: { $regex: search, $options: config.SEARCH.REGEX_OPTIONS } },
-                        { fieldOfStudy: { $regex: search, $options: config.SEARCH.REGEX_OPTIONS } },
-                        { objective: { $regex: search, $options: config.SEARCH.REGEX_OPTIONS } },
-                        { expectedOutcome: { $regex: search, $options: config.SEARCH.REGEX_OPTIONS } }
-                    ]
-                }
+            searchQuery.$or = [
+                { title: { $regex: search, $options: config.SEARCH.REGEX_OPTIONS } },
+                { fieldOfStudy: { $regex: search, $options: config.SEARCH.REGEX_OPTIONS } },
+                { objective: { $regex: search, $options: config.SEARCH.REGEX_OPTIONS } },
+                { expectedOutcome: { $regex: search, $options: config.SEARCH.REGEX_OPTIONS } }
             ];
         }
 
@@ -31,7 +26,7 @@ const getAllResearchAreaProfiles = async (req, res) => {
             .limit(limit);
 
         const totalRecords = await ResearchAreaProfile.countDocuments(searchQuery);
-        
+
         res.status(200).json({
             profiles,
             currentPage: page,
@@ -46,9 +41,9 @@ const getAllResearchAreaProfiles = async (req, res) => {
 
 const getResearchAreaProfileById = async (req, res) => {
     try {
-        const profile = await ResearchAreaProfile.findOne({ 
-            _id: req.params.id, 
-            isDeleted: false 
+        const profile = await ResearchAreaProfile.findOne({
+            _id: req.params.id,
+            isDeleted: false
         }).populate('mentorId', 'username email');
 
         if (profile) {
@@ -64,7 +59,7 @@ const getResearchAreaProfileById = async (req, res) => {
 const addResearchAreaProfile = async (req, res) => {
     try {
         await ResearchAreaProfile.create({
-            ...req.body, 
+            ...req.body,
             mentorId: req.user?._id
         });
         res.status(200).json({ message: messages.RESEARCH_PROFILE.ADD_SUCCESS });
@@ -76,8 +71,8 @@ const addResearchAreaProfile = async (req, res) => {
 const updateResearchAreaProfile = async (req, res) => {
     try {
         const profile = await ResearchAreaProfile.findOneAndUpdate(
-            { _id: req.params.id, isDeleted: false }, 
-            req.body, 
+            { _id: req.params.id, isDeleted: false },
+            req.body,
             { new: true }
         );
 
@@ -94,11 +89,11 @@ const updateResearchAreaProfile = async (req, res) => {
 const deleteResearchAreaProfile = async (req, res) => {
     try {
         const profile = await ResearchAreaProfile.findByIdAndUpdate(
-            req.params.id, 
-            { 
+            req.params.id,
+            {
                 isDeleted: true,
-                deletedAt: new Date() 
-            }, 
+                deletedAt: new Date()
+            },
             { new: true }
         );
 
@@ -114,11 +109,11 @@ const deleteResearchAreaProfile = async (req, res) => {
 
 const getResearchAreaProfilesByMentorId = async (req, res) => {
     try {
-        const profiles = await ResearchAreaProfile.find({ 
-            mentorId: req.params.mentorId, 
-            isDeleted: false 
+        const profiles = await ResearchAreaProfile.find({
+            mentorId: req.params.mentorId,
+            isDeleted: false
         }).populate('mentorId', 'username email');
-        
+
         res.status(200).json(profiles);
     } catch (error) {
         res.status(500).json({ message: error.message || messages.COMMON.SERVER_ERROR });
