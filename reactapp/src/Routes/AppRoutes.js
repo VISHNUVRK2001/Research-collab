@@ -4,9 +4,10 @@ import Login from '../Components/Login';
 import Signup from '../Components/Signup';
 import HomePage from '../Components/HomePage';
 import Navbar from '../Components/Navbar';
+import ForgotPassword from '../Components/ForgotPassword';
 import PrivateRoute from '../Components/PrivateRoute';
 
-// Mentor & Researcher Components
+// Components
 import ResearchAreaProfileForm from '../MentorComponents/ResearchAreaProfileForm';
 import ViewResearchProfiles from '../MentorComponents/ViewResearchProfiles';
 import ProposalSubmissions from '../MentorComponents/ProposalSubmissions';
@@ -18,8 +19,9 @@ const AppRoutes = () => {
     <Routes>
       <Route path="/login" element={<Login />} />
       <Route path="/signup" element={<Signup />} />
+      <Route path="/forgot-password" element={<ForgotPassword />} />
 
-      {/* SHARED ROUTES (LEVEL_3: Both Mentor and Researcher) */}
+      {/* Shared Level 3: Mentor and Researcher */}
       <Route element={<PrivateRoute requiredLevel="LEVEL_3" />}>
         <Route path="/" element={<Navbar />}>
           <Route index element={<Navigate to="/home" />} />
@@ -28,7 +30,7 @@ const AppRoutes = () => {
           <Route path="submit-proposal/:id" element={<SubmitProposal />} />
           <Route path="my-proposals" element={<MySubmissions />} />
 
-          {/* MENTOR ONLY (LEVEL_1: Only mentor) */}
+          {/* Mentor Only Level 1 */}
           <Route element={<PrivateRoute requiredLevel="LEVEL_1" />}>
             <Route path="add-topic" element={<ResearchAreaProfileForm />} />
             <Route path="add-topic/:id" element={<ResearchAreaProfileForm />} />
