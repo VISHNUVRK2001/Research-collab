@@ -1,47 +1,35 @@
 import React from 'react';
-import { Routes, Route, Navigate } from 'react-router-dom';
-import Login from '../Components/Login';
-import Signup from '../Components/Signup';
-import HomePage from '../Components/HomePage';
+import { useRoutes, Navigate } from 'react-router-dom';
 import Navbar from '../Components/Navbar';
-import ForgotPassword from '../Components/ForgotPassword';
-import PrivateRoute from '../Components/PrivateRoute';
 
-// Components
-import ResearchAreaProfileForm from '../MentorComponents/ResearchAreaProfileForm';
-import ViewResearchProfiles from '../MentorComponents/ViewResearchProfiles';
-import ProposalSubmissions from '../MentorComponents/ProposalSubmissions';
-import SubmitProposal from '../ResearcherComponents/SubmitProposal';
-import MySubmissions from '../ResearcherComponents/MySubmissions';
+import CommonRoutes from './CommonRoutes';
+import SharedRoutes from './SharedRoutes';
+import ResearcherRoutes from './ResearcherRoutes';
+import MentorRoutes from './MentorRoutes';
 
 const AppRoutes = () => {
-  return (
-    <Routes>
-      <Route path="/login" element={<Login />} />
-      <Route path="/signup" element={<Signup />} />
-      <Route path="/forgot-password" element={<ForgotPassword />} />
+  const routing = useRoutes([
+    // Public Routes (Login, Signup, etc.)
+    ...CommonRoutes,
 
-      {/* Shared Level 3: Mentor and Researcher */}
-      <Route element={<PrivateRoute requiredLevel="LEVEL_3" />}>
-        <Route path="/" element={<Navbar />}>
-          <Route index element={<Navigate to="/home" />} />
-          <Route path="home" element={<HomePage />} />
-          <Route path="view-topics" element={<ViewResearchProfiles />} />
-          <Route path="submit-proposal/:id" element={<SubmitProposal />} />
-          <Route path="my-proposals" element={<MySubmissions />} />
+    // Protected Routes wrapped in Navbar
+    {
+      path: '/',
+      element: <Navbar />,
+      children: [
+        SharedRoutes,
+        ResearcherRoutes,
+        MentorRoutes,
+      ],
+    },
 
-          {/* Mentor Only Level 1 */}
-          <Route element={<PrivateRoute requiredLevel="LEVEL_1" />}>
-            <Route path="add-topic" element={<ResearchAreaProfileForm />} />
-            <Route path="add-topic/:id" element={<ResearchAreaProfileForm />} />
-            <Route path="view-proposals" element={<ProposalSubmissions />} />
-          </Route>
-        </Route>
-      </Route>
+    {
+      path: '*',
+      element: <Navigate to="/login" />,
+    },
+  ]);
 
-      <Route path="*" element={<Navigate to="/login" />} />
-    </Routes>
-  );
+  return routing;
 };
 
 export default AppRoutes;

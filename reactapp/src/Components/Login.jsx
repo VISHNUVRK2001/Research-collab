@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import useAuth from '../hooks/useAuth';
 
 // UI Components
@@ -10,8 +10,16 @@ import EyeIcon from '../UIComponents/EyeIcon';
 const Login = () => {
   const [showPassword, setShowPassword] = useState(false);
   const { register, handleSubmit, formState: { errors } } = useForm();
-  const { login, error: authError } = useAuth();
+  const { login, getUserRole ,error: authError } = useAuth();
 
+  const navigate = useNavigate()
+
+  useEffect(() => {
+      const role = getUserRole()
+      if(role){
+        navigate('/home')
+      }
+  }, [])
   const onSubmit = async (data) => {
     await login(data.email, data.password);
   };
