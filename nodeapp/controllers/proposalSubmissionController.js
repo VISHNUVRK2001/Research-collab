@@ -1,15 +1,6 @@
 const ProposalSubmission = require('../models/proposalSubmission');
-const { S3Client, GetObjectCommand } = require("@aws-sdk/client-s3");
 const config = require('../config/config.json');
 const messages = require('../config/messages.json');
-
-const s3Client = new S3Client({
-    region: process.env.AWS_REGION,
-    credentials: {
-        accessKeyId: process.env.AWS_ACCESS_KEY,
-        secretAccessKey: process.env.AWS_SECRET_KEY,
-    }
-});
 
 const getAllProposalSubmissions = async (req, res) => {
     try {
@@ -181,35 +172,6 @@ const getProposalSubmissionById = async (req, res) => {
     }
 };
 
-const viewProposalFile = async (req, res) => {
-    try {
-        const submission = await ProposalSubmission.findOne({ 
-            _id: req.params.id, 
-            isDeleted: false 
-        });
-
-        if (!submission) return res.status(404).json({ message: messages.PROPOSAL.FILE_NOT_FOUND });
-
-        const fileKey = submission.proposalFile.split('.com/')[1];
-        
-        const command = new GetObjectCommand({
-            Bucket: process.env.AWS_BUCKET_NAME,
-            Key: fileKey,
-        });
-
-        const response = await s3Client.send(command);
-
-        res.setHeader('Content-Type', config.FILE_SETTINGS.PDF_CONTENT_TYPE);
-        res.setHeader('Content-Disposition', config.FILE_SETTINGS.PDF_DISPOSITION);
-
-        response.Body.pipe(res);
-
-    } catch (error) {
-        console.error(error);
-        res.status(500).json({ message: messages.PROPOSAL.S3_RETRIEVAL_ERROR });
-    }
-};
-
 const addProposalSubmission = async (req, res) => {
     try {
         const proposalData = {
@@ -273,7 +235,6 @@ module.exports = {
     getSubmissionsByUserId,
     getProposalSubmissionById,
     getSubmissionProfileIdsByUser,
-    viewProposalFile,
     addProposalSubmission,
     updateProposalSubmission,
     deleteProposalSubmission

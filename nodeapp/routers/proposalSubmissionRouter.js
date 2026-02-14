@@ -14,7 +14,6 @@ router.post('/add',
     upload.single('proposalFile'), // This captures the file from 'proposalFile' field
     proposalSubmissionController.addProposalSubmission
 );
-router.get('/view-proposalFile/:id', validateToken, proposalSubmissionController.viewProposalFile);
 router.put('/update/:id', validateToken, roleValidation(['mentor', 'researcher']), proposalSubmissionController.updateProposalSubmission);
 router.delete('/delete/:id', validateToken, roleValidation(['mentor', 'researcher']), proposalSubmissionController.deleteProposalSubmission);
 
