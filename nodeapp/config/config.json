@@ -15,5 +15,16 @@
     },
     "SEARCH": {
       "REGEX_OPTIONS": "i"
+    },
+    "ROLES": {
+      "ADMIN": "admin",
+      "MENTOR": "mentor",
+      "RESEARCHER": "researcher"
+    },
+    "PERMISSIONS": {
+      "EVERYONE": ["admin", "mentor", "researcher"],
+      "MENTOR_AND_ABOVE": ["admin", "mentor"],
+      "ADMIN_ONLY": ["admin"]
     }
-  }
+}
+  

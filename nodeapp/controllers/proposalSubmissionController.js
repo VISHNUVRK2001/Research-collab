@@ -15,7 +15,7 @@ const getAllProposalSubmissions = async (req, res) => {
 
         const skip = (page - 1) * pageSize;
 
-        // 1. Build the initial match stage
+        // 1. Build the initial match stage 
         let matchStage = { isDeleted: false };
         if (Number(statusFilter) !== config.PROPOSAL_DEFAULTS.STATUS_FILTER_ALL) {
             matchStage.status = Number(statusFilter);
