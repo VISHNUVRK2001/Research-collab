@@ -55,8 +55,12 @@ components:
     StandardResponse:
       type: object
       properties:
+        success:
+          type: boolean
+          example: true
         message:
           type: string
+          example: Operation successful
 
     ResearchAreaProfileInput:
       type: object
@@ -534,3 +538,110 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/StandardResponse'
+  
+  /auth/sendOtp:
+    post:
+      summary: Send OTP to email
+      description: Generates a 6-digit OTP and sends it to the user's registered email address for password recovery.
+      tags: [Auth]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - email
+              properties:
+                email:
+                  type: string
+                  format: email
+                  example: user@example.com
+      responses:
+        200:
+          description: OTP sent successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StandardResponse'
+        404:
+          description: User not found
+        500:
+          description: Internal server error
+
+  /auth/verifyOtp:
+    post:
+      summary: Verify OTP
+      description: Verifies the 6-digit code sent to the email and returns a temporary reset token.
+      tags: [Auth]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - email
+                - otp
+              properties:
+                email:
+                  type: string
+                  format: email
+                otp:
+                  type: string
+                  example: "123456"
+      responses:
+        200:
+          description: OTP verified successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  message:
+                    type: string
+                  resetToken:
+                    type: string
+                    description: Short-lived token required for the resetPassword endpoint.
+        400:
+          description: Invalid or expired OTP
+        500:
+          description: Internal server error
+
+  /auth/resetPassword:
+    post:
+      summary: Reset Password
+      description: Updates the user password using the reset token received from the verifyOtp step.
+      tags: [Auth]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - resetToken
+                - newPassword
+              properties:
+                resetToken:
+                  type: string
+                  description: The token returned from verifyOtp.
+                newPassword:
+                  type: string
+                  format: password
+                  minLength: 6
+      responses:
+        200:
+          description: Password updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StandardResponse'
+        401:
+          description: Unauthorized - Token missing, invalid, or expired
+        404:
+          description: User no longer exists
+        500:
+          description: Internal server error

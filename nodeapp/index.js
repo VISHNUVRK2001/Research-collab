@@ -8,6 +8,7 @@ const YAML = require('yamljs');
 const OpenApiValidator = require('express-openapi-validator');
 
 const userRouter = require('./routers/userRouter');
+const authRouter = require('./routers/authRoutes');
 const researchAreaProfileRouter = require('./routers/researchAreaProfileRouter');
 const proposalSubmissionRouter = require('./routers/proposalSubmissionRouter');
 const connectDB = require('./dbConnect');
@@ -40,6 +41,7 @@ mongoose.set('strictQuery', false);
 app.get('/', (req, res) => res.send('Server Running! Check /api-docs for documentation.'));
 
 app.use('/user', userRouter);
+app.use('/auth', authRouter);
 app.use('/researchAreaProfile', researchAreaProfileRouter);
 app.use('/proposalSubmission', proposalSubmissionRouter);
 

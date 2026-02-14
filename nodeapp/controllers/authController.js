@@ -1,10 +1,12 @@
 // controllers/authController.js
-const User = require('../models/User');
+const User = require('../models/userModel');
 const Otp = require('../models/otp');
 const sendEmail = require('../utils/sendEmail');
 const crypto = require('crypto');
 const MESSAGE = require('../config/messages.json')
-const config = require('../config/config.json')
+const config = require('../config/config.json');
+const { generateToken } = require('../authUtils');
+const jwt = require('jsonwebtoken');
 
 exports.sendOTP = async (req, res) => {
     try {
@@ -41,49 +43,59 @@ exports.sendOTP = async (req, res) => {
 exports.verifyOTP = async (req, res) => {
     try {
         const { email, otp } = req.body;
-
         const user = await User.findOne({ email });
-        const userOtp = await Otp.find({user: user._id})
+        if (!user) return res.status(404).json({ message: "User not found" });
 
-        if (!user) {
-            return res.status(404).json({ message: "User not found" });
+        const userOtp = await Otp.findOne({ user: user._id });
+
+        if (!userOtp) {
+            return res.status(400).json({ message: "OTP expired or not requested." });
         }
 
-        if (!user.otp) {
-            return res.status(400).json({ message: "No OTP requested for this user" });
-        }
-
-       //  Check if OTP is expired
-        if (user.otpExpire < Date.now()) {
-            user.otp = undefined;
-            user.otpExpire = undefined;
-            await user.save();
-            
-            return res.status(400).json({ message: "OTP has expired" });
-        }
-
-        // 4. Check if OTP matches
-        if (user.otp !== otp) {
+        if (userOtp.otp !== otp) {
             return res.status(400).json({ message: "Invalid OTP" });
         }
 
-        // 5. Success! Clear the OTP fields so it cannot be used again
-        user.otp = undefined;
-        user.otpExpire = undefined;
-        
-        // Optional: Mark user as verified if this is for registration
-        user.isVerified = true; 
-        
+        await Otp.deleteOne({ _id: userOtp._id });
+
+        const resetToken = generateToken({ id: user._id, purpose: "password_reset" }, process.env.JWT_OTP_EXPIRE);
+
+        res.status(200).json({ success: true, resetToken });
+    } catch (error) {
+        res.status(500).json({ message: "Internal Server Error" });
+    }
+};
+
+exports.resetPassword = async (req, res) => {
+    try {
+        const { resetToken, newPassword } = req.body;
+
+        if (!resetToken) {
+            return res.status(401).json({ message: "Unauthorized. Please verify OTP first." });
+        }
+
+        const decoded = jwt.verify(resetToken, process.env.JWT_SECRET);
+
+        // Check if the token is specifically for password reset
+        if (decoded.purpose !== "password_reset") {
+            return res.status(401).json({ message: "Invalid token purpose" });
+        }
+
+        const user = await User.findById(decoded.id);
+        if (!user) {
+            return res.status(404).json({ message: "User no longer exists" });
+        }
+
+        user.password = newPassword;
         await user.save();
 
-        res.status(200).json({ 
-            success: true, 
-            message: "OTP verified successfully. You are now logged in." 
-            // You would typically return a JWT token here
-        });
+        res.status(200).json({ success: true, message: "Password updated successfully!" });
 
     } catch (error) {
-        console.error(error);
+        if (error.name === 'TokenExpiredError') {
+            return res.status(401).json({ message: "Reset session expired. Please request a new OTP." });
+        }
+        console.log(error);
         res.status(500).json({ message: "Internal Server Error" });
     }
 };

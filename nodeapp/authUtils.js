@@ -2,10 +2,10 @@ const jwt = require('jsonwebtoken');
 const User = require('./models/userModel');
 const config = require('./config/config.json');
 
-const secretKey = process.env.JWT_SECRET || 'asdfghjkl';
+const secretKey = process.env.JWT_SECRET || '';
 
-const generateToken = (userId, role) => {
-    return jwt.sign({ id: userId, role }, secretKey, { expiresIn: '1h' });
+const generateToken = (payload, expiresIn) => {
+    return jwt.sign(payload, secretKey, { expiresIn });
 };
 
 const validateToken = async (req, res, next) => {
@@ -21,7 +21,10 @@ const validateToken = async (req, res, next) => {
         
         req.user = user;
         next();
-    } catch (err) {
+    } catch (error) {
+        if (error.name === 'TokenExpiredError') {
+            return res.status(401).json({ message: "Token session expired. Please login again." });
+        }
         return res.status(401).json({ message: 'Invalid token' });
     }
 };

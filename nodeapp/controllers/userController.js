@@ -8,7 +8,7 @@ const getUserByEmailAndPassword = async (req, res) => {
         const user = await User.findOne({ email });
 
         if (user && await user.comparePassword(password)) {
-            const token = generateToken(user._id, user.role);
+            const token = generateToken({userId: user._id, role: user.role}, process.env.JWT_EXPIRE);
             res.status(200).json({
                 username: user.username,
                 token
