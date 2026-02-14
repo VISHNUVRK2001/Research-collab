@@ -21,20 +21,9 @@ const useApi = () => {
       });
 
       setSuccess(true);
-      return response.data; 
+      return response.data;
     } catch (err) {
-      let message = 'Something went wrong';
-
-      // SPECIAL CASE: If responseType was 'blob', Axios wraps the error JSON in a Blob
-      if (err.response?.data instanceof Blob && err.response.data.type === 'application/json') {
-        // We have to read the blob to get the actual error message
-        const text = await err.response.data.text();
-        const errorData = JSON.parse(text);
-        message = errorData.message || message;
-      } else {
-        message = err.response?.data?.message || err.message || message;
-      }
-
+      const message = err.response?.data?.message || err.message || 'Something went wrong';
       setError(message);
       throw new Error(message);
     } finally {

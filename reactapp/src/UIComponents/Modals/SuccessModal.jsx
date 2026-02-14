@@ -1,5 +1,5 @@
 import React from 'react'
-import Button from './Button'
+import Button from '../Button'
 
 const SuccessModal = ({onClick, title, description, buttonText}) => {
   return (

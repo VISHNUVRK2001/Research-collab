@@ -3,11 +3,11 @@ import { toast } from 'react-toastify';
 import useApi from '../hooks/useApi';
 import useAuth from '../hooks/useAuth';
 
-import Table from '../UIComponents/Table';
-import TableRow from '../UIComponents/TableRow';
-import TableCell from '../UIComponents/TableCell';
-import ConfirmModal from '../UIComponents/ConfirmModal';
-import InputField from '../UIComponents/InputField';
+import Table from '../UIComponents/TableComponents/Table';
+import TableRow from '../UIComponents/TableComponents/TableRow';
+import TableCell from '../UIComponents/TableComponents/TableCell';
+import ConfirmModal from '../UIComponents/Modals/ConfirmModal';
+import InputField from '../UIComponents/FormComponents/InputField';
 import Button from '../UIComponents/Button';
 import { useNavigate } from 'react-router-dom';
 import config from '../constants/config.json'

@@ -5,13 +5,13 @@ import useAuth from '../hooks/useAuth';
 
 // UI Components
 import Button from '../UIComponents/Button';
-import InputField from '../UIComponents/InputField';
-import SelectField from '../UIComponents/SelectField';
+import InputField from '../UIComponents/FormComponents/InputField';
+import SelectField from '../UIComponents/FormComponents/SelectField';
 
 // Constants
 import messages from '../constants/authMessages.json';
 import EyeIcon from '../UIComponents/EyeIcon';
-import SuccessModal from '../UIComponents/SuccessModal';
+import SuccessModal from '../UIComponents/Modals/SuccessModal';
 
 const Signup = () => {
   const [showSuccessModal, setShowSuccessModal] = useState(false);

@@ -3,12 +3,12 @@ import { toast } from 'react-toastify';
 import useApi from '../hooks/useApi';
 
 // UI Components
-import Table from '../UIComponents/Table';
-import TableRow from '../UIComponents/TableRow';
-import TableCell from '../UIComponents/TableCell';
-import InputField from '../UIComponents/InputField';
+import Table from '../UIComponents/TableComponents/Table';
+import TableRow from '../UIComponents/TableComponents/TableRow';
+import TableCell from '../UIComponents/TableComponents/TableCell';
+import InputField from '../UIComponents/FormComponents/InputField';
 import Button from '../UIComponents/Button';
-import PdfModal from '../UIComponents/PdfModal';
+import PdfModal from '../UIComponents/Modals/PdfModal';
 import config from '../constants/config.json';
 
 const ProposalSubmissions = () => {

@@ -4,14 +4,14 @@ import useApi from '../hooks/useApi';
 import config from '../constants/config.json';
 
 // UI Components
-import Table from '../UIComponents/Table';
-import TableRow from '../UIComponents/TableRow';
-import TableCell from '../UIComponents/TableCell';
-import InputField from '../UIComponents/InputField';
+import Table from '../UIComponents/TableComponents/Table';
+import TableRow from '../UIComponents/TableComponents/TableRow';
+import TableCell from '../UIComponents/TableComponents/TableCell';
+import InputField from '../UIComponents/FormComponents/InputField';
 import Button from '../UIComponents/Button';
-import ConfirmModal from '../UIComponents/ConfirmModal';
-import PdfModal from '../UIComponents/PdfModal';
-import ProfileModal from '../UIComponents/ProfileModal';
+import ConfirmModal from '../UIComponents/Modals/ConfirmModal';
+import PdfModal from '../UIComponents/Modals/PdfModal';
+import ProfileModal from '../UIComponents/Modals/ProfileModal';
 
 const MySubmissions = () => {
     const { callApi, loading } = useApi();

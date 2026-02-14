@@ -10,8 +10,13 @@
     "STATUS_FILTER_ALL": -1
   },
   "FILE_SETTINGS": {
-    "PDF_CONTENT_TYPE": "application/pdf",
-    "PDF_DISPOSITION": "inline; filename=\"proposal.pdf\""
+    "CONTENT_TYPE": [
+      "application/pdf",
+      "application/msword",
+      "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+    ],
+    "PDF_DISPOSITION": "inline; filename=\"proposal.pdf\"",
+    "FILE_SIZE_LIMIT": "1024 * 1024 * 5"
   },
   "SEARCH": {
     "REGEX_OPTIONS": "i"
