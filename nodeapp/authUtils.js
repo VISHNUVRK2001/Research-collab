@@ -1,9 +1,12 @@
 const jwt = require('jsonwebtoken');
 const User = require('./models/userModel');
+const config = require('./config/config.json'); // Import your config file
 
 const generateToken = (userId, role) => {
-    return jwt.sign({ id: userId, role }, process.env.JWT_SECRET, {
-        expiresIn: process.env.JWT_EXPIRE
+    // Note: Use 'asdfghjkl' if following your SRS PDF exactly, 
+    // or keep process.env.JWT_SECRET if you have a .env file.
+    return jwt.sign({ id: userId, role }, process.env.JWT_SECRET || 'asdfghjkl', {
+        expiresIn: process.env.JWT_EXPIRE || '1h'
     });
 };
 
@@ -16,7 +19,7 @@ const validateToken = async (req, res, next) => {
     }
 
     try {
-        const decoded = jwt.verify(token,  process.env.JWT_SECRET);
+        const decoded = jwt.verify(token, process.env.JWT_SECRET || 'asdfghjkl');
         const user = await User.findById(decoded.id).select('-password');
 
         if (!user) {
@@ -30,17 +33,26 @@ const validateToken = async (req, res, next) => {
     }
 };
 
-const roleValidation = (allowedRoles) => {
+// --- HIERARCHY LOGIC CHANGE ---
+const roleValidation = (requiredLevel) => {
     return (req, res, next) => {
         if (!req.user || !req.user.role) {
             return res.status(403).json({ message: 'Forbidden: Role not available' });
         }
 
-        const userRole = req.user.role;
-        if (allowedRoles.includes(userRole)) {
+        // 1. Get the numeric value of the user's role from config
+        // (e.g., if role is "mentor", level is 2)
+        const userRole = req.user.role.toLowerCase();
+        const userLevel = config.ROLE_LEVELS[userRole] || 0;
+
+        // 2. Hierarchy Check: If userLevel is equal to or higher than requiredLevel
+        // Example: Mentor (2) >= Required (1) is TRUE. Researcher (1) >= Required (2) is FALSE.
+        if (userLevel >= requiredLevel) {
             next();
         } else {
-            return res.status(403).json({ message: 'Forbidden: You do not have the required permissions' });
+            return res.status(403).json({ 
+                message: 'Forbidden: You do not have the required permissions' 
+            });
         }
     };
 };

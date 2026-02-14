@@ -5,31 +5,12 @@ const proposalSubmissionController = require('../controllers/proposalSubmissionC
 const { validateToken, roleValidation } = require('../authUtils');
 const upload = require('../middleware/upload');
 
-// Mentors/Admins see everyone's proposals
-router.post('/getAll', 
-    validateToken, 
-    roleValidation(config.PERMISSIONS.MENTOR_AND_ABOVE), 
-    proposalSubmissionController.getAllProposalSubmissions
-);
+// Shared: BOTH can submit, view their own data, and check status
+router.get('/getByUser', validateToken, roleValidation(config.REQUIRED_LEVELS.BOTH), proposalSubmissionController.getSubmissionsByUserId);
+router.get('/profileIds/getByUser', validateToken, roleValidation(config.REQUIRED_LEVELS.BOTH), proposalSubmissionController.getSubmissionProfileIdsByUser);
+router.post('/add', validateToken, roleValidation(config.REQUIRED_LEVELS.BOTH), upload.single('proposalFile'), proposalSubmissionController.addProposalSubmission);
 
-// Both Researchers and Mentors can add a proposal
-router.post('/add', 
-    validateToken, 
-    roleValidation(config.PERMISSIONS.EVERYONE),
-    upload.single('proposalFile'), 
-    proposalSubmissionController.addProposalSubmission
-);
+// Mentor Only: Review master list of all proposals
+router.post('/getAll', validateToken, roleValidation(config.REQUIRED_LEVELS.MENTOR_ONLY), proposalSubmissionController.getAllProposalSubmissions);
 
-// Both can update/delete their own work
-router.put('/update/:id', 
-    validateToken, 
-    roleValidation(config.PERMISSIONS.EVERYONE), 
-    proposalSubmissionController.updateProposalSubmission
-);
-router.delete('/delete/:id', 
-    validateToken, 
-    roleValidation(config.PERMISSIONS.EVERYONE), 
-    proposalSubmissionController.deleteProposalSubmission
-);
-
-module.exports = router;
+module.exports = router;    
