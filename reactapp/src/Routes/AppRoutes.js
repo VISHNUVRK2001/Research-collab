@@ -14,6 +14,7 @@ import ProposalSubmissions from '../MentorComponents/ProposalSubmissions';
 import SubmitProposal from '../ResearcherComponents/SubmitProposal';
 import MySubmissions from '../ResearcherComponents/MySubmissions';
 import ForgotPassword from '../Components/ForgotPassword';
+import PrivateRoute from '../Components/PrivateRoute';
 
 const AppRoutes = () => {
   return (
