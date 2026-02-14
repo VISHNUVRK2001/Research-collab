@@ -5,8 +5,8 @@ import { useParams, useNavigate } from 'react-router-dom';
 import 'react-toastify/dist/ReactToastify.css';
 
 // UI Components
-import InputField from '../UIComponents/InputField';
-import SelectField from '../UIComponents/SelectField';
+import InputField from '../UIComponents/FormComponents/InputField';
+import SelectField from '../UIComponents/FormComponents/SelectField';
 import Button from '../UIComponents/Button';
 
 // Hook & Messages

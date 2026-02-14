@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom';
 import useAuth from '../hooks/useAuth';
 
 // UI Components
-import InputField from '../UIComponents/InputField';
+import InputField from '../UIComponents/FormComponents/InputField';
 import EyeIcon from '../UIComponents/EyeIcon';
 
 const Login = () => {

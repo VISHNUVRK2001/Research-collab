@@ -2,6 +2,7 @@ const multer = require('multer');
 const multerS3 = require('multer-s3');
 const path = require('path');
 const s3Client = require('../s3Client/s3Client');
+const config = require('../config/config.json')
 
 const renameFile = (file) => {
     // 1. Get the extension (e.g., .jpg, .pdf)
@@ -20,6 +21,17 @@ const renameFile = (file) => {
     return `proposals/${Date.now()}-${truncatedName}${fileExt}`;
 }
 
+const fileFilter = (req, file, cb) => {
+    // Supported MIME types
+    const allowedTypes = config.FILE_SETTINGS.CONTENT_TYPE;
+
+    if (allowedTypes.includes(file.mimetype)) {
+        cb(null, true); // Accept the file
+    } else {
+        cb(new Error('Invalid file type. Only PDF, DOC, and DOCX are allowed!'), false); // Reject the file
+    }
+};
+
 const upload = multer({
     storage: multerS3({
         s3: s3Client,
@@ -32,6 +44,10 @@ const upload = multer({
             const finalName = renameFile(file);
             cb(null, finalName);
         },
+        fileFilter: fileFilter,
+        limits: {
+            fileSize: config.FILE_SETTINGS.FILE_SIZE_LIMIT
+        }
     }),
 });
 

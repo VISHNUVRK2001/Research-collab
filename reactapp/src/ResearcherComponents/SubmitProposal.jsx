@@ -5,7 +5,7 @@ import { toast } from 'react-toastify';
 import useApi from '../hooks/useApi';
 
 // UI Components
-import Textarea from '../UIComponents/Textarea';
+import Textarea from '../UIComponents/FormComponents/Textarea';
 import Button from '../UIComponents/Button';
 
 import messages from '../constants/proposalFormMessages.json';
