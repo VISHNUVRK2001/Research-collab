@@ -21,6 +21,9 @@
   "SEARCH": {
     "REGEX_OPTIONS": "i"
   },
+  "OTP":{
+      "EXPIRE_TIME": 300
+    },
   "ROLES": {
     "LEVEL_1": [
       "mentor"

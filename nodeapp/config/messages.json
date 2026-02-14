@@ -28,6 +28,11 @@
       "PASSWORD_MIN": "Password must be at least 6 characters long",
       "ROLE_REQ": "Role is required",
       "ROLE_INVALID": "is not a valid role"
+    },
+    "OTP": {
+      "OTP_SUCCESS": "OTP sent to email",
+      "EMAIL_SUBJECT": "Your OTP Verification Code",
+      "EMAIL_MESSAGE": "Your verification code is {otp}. It expires in {min} minutes."
     }
   },
   "COMMON": {

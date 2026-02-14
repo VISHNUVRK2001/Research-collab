@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import axios from '../api/axiosConfig';
 import { toast } from 'react-toastify';
 import { jwtDecode } from 'jwt-decode';
@@ -8,17 +8,25 @@ import Cookies from 'js-cookie'; // Import js-cookie
 const useAuth = () => {
   const [error, setError] = useState(null);
   const navigate = useNavigate();
+  const location = useLocation()
 
   // Function to extract role from JWT using js-cookie
   const getUserRole = () => {
-    const token = Cookies.get('token'); // Simple one-liner to get cookie
-    if (!token){
-      toast.error('Session Expired');
-      navigate('/login');
+    // const token = Cookies.get('token'); // Simple one-liner to get cookie
+    const user = JSON.parse(localStorage.getItem('user'))
+    if (!user?.token) {
+      // 3. Define the paths where you DON'T want the error to show
+      const publicPaths = ['/login', '/signup'];
+      
+      if (!publicPaths.includes(location.pathname)) {
+        toast.error('Session Expired');
+        navigate('/login');
+      }
+      return null;
     } 
 
     try {
-      const decoded = jwtDecode(token);
+      const decoded = jwtDecode(user?.token);
       return decoded.role; 
     } catch (err) {
       console.error("Invalid token format:", err);
