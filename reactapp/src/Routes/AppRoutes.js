@@ -4,28 +4,25 @@ import Login from '../Components/Login';
 import Signup from '../Components/Signup';
 import HomePage from '../Components/HomePage';
 import Navbar from '../Components/Navbar';
+import ForgotPassword from '../Components/ForgotPassword';
+import PrivateRoute from '../Components/PrivateRoute';
 
-// Mentor Components
+// Components
 import ResearchAreaProfileForm from '../MentorComponents/ResearchAreaProfileForm';
 import ViewResearchProfiles from '../MentorComponents/ViewResearchProfiles';
 import ProposalSubmissions from '../MentorComponents/ProposalSubmissions';
-
-// Researcher Components
 import SubmitProposal from '../ResearcherComponents/SubmitProposal';
 import MySubmissions from '../ResearcherComponents/MySubmissions';
-import ForgotPassword from '../Components/ForgotPassword';
-import PrivateRoute from '../Components/PrivateRoute';
 
 const AppRoutes = () => {
   return (
     <Routes>
-      {/* 1. PUBLIC ROUTES: Everyone can access */}
       <Route path="/login" element={<Login />} />
       <Route path="/signup" element={<Signup />} />
       <Route path="/forgot-password" element={<ForgotPassword />} />
 
-      {/* 2. SHARED PROTECTED ROUTES: Both Mentor and Researcher */}
-      <Route element={<PrivateRoute allowedRoles={['mentor', 'researcher']} />}>
+      {/* Shared Level 3: Mentor and Researcher */}
+      <Route element={<PrivateRoute requiredLevel="LEVEL_3" />}>
         <Route path="/" element={<Navbar />}>
           <Route index element={<Navigate to="/home" />} />
           <Route path="home" element={<HomePage />} />
@@ -33,8 +30,8 @@ const AppRoutes = () => {
           <Route path="submit-proposal/:id" element={<SubmitProposal />} />
           <Route path="my-proposals" element={<MySubmissions />} />
 
-          {/* 3. MENTOR ONLY ROUTES: Only mentors can access */}
-          <Route element={<PrivateRoute allowedRoles={['mentor']} />}>
+          {/* Mentor Only Level 1 */}
+          <Route element={<PrivateRoute requiredLevel="LEVEL_1" />}>
             <Route path="add-topic" element={<ResearchAreaProfileForm />} />
             <Route path="add-topic/:id" element={<ResearchAreaProfileForm />} />
             <Route path="view-proposals" element={<ProposalSubmissions />} />
@@ -42,7 +39,6 @@ const AppRoutes = () => {
         </Route>
       </Route>
 
-      {/* Catch-all Redirect */}
       <Route path="*" element={<Navigate to="/login" />} />
     </Routes>
   );

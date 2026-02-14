@@ -1,19 +1,31 @@
 {
-    "PAGINATION": {
-      "DEFAULT_PAGE": 1,
-      "DEFAULT_PAGE_SIZE": 5,
-      "DEFAULT_LIMIT": 5
-    },
-    "PROPOSAL_DEFAULTS": {
-      "SORT_BY": "submissionDate",
-      "SORT_ORDER": -1,
-      "STATUS_FILTER_ALL": -1
-    },
-    "FILE_SETTINGS": {
-      "PDF_CONTENT_TYPE": "application/pdf",
-      "PDF_DISPOSITION": "inline; filename=\"proposal.pdf\""
-    },
-    "SEARCH": {
-      "REGEX_OPTIONS": "i"
-    }
+  "PAGINATION": {
+    "DEFAULT_PAGE": 1,
+    "DEFAULT_PAGE_SIZE": 5,
+    "DEFAULT_LIMIT": 5
+  },
+  "PROPOSAL_DEFAULTS": {
+    "SORT_BY": "submissionDate",
+    "SORT_ORDER": -1,
+    "STATUS_FILTER_ALL": -1
+  },
+  "FILE_SETTINGS": {
+    "PDF_CONTENT_TYPE": "application/pdf",
+    "PDF_DISPOSITION": "inline; filename=\"proposal.pdf\""
+  },
+  "SEARCH": {
+    "REGEX_OPTIONS": "i"
+  },
+  "ROLES": {
+    "LEVEL_1": [
+      "mentor"
+    ],
+    "LEVEL_2": [
+      "researcher"
+    ],
+    "LEVEL_3": [
+      "mentor",
+      "researcher"
+    ]
   }
+}

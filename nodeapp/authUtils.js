@@ -1,52 +1,46 @@
 const jwt = require('jsonwebtoken');
 const User = require('./models/userModel');
+const config = require('./config/config.json');
+
+const secretKey = process.env.JWT_SECRET || 'asdfghjkl';
 
 const generateToken = (userId, role) => {
-    return jwt.sign({ id: userId, role }, process.env.JWT_SECRET, {
-        expiresIn: process.env.JWT_EXPIRE
-    });
+    return jwt.sign({ id: userId, role }, secretKey, { expiresIn: '1h' });
 };
 
 const validateToken = async (req, res, next) => {
     const authHeader = req.headers['authorization'];
     const token = authHeader && authHeader.split(' ')[1];
 
-    if (!token) {
-        return res.status(401).json({ message: 'Authentication failed: No token provided' });
-    }
+    if (!token) return res.status(401).json({ message: 'No token provided' });
 
     try {
-        const decoded = jwt.verify(token,  process.env.JWT_SECRET);
+        const decoded = jwt.verify(token, secretKey);
         const user = await User.findById(decoded.id).select('-password');
-
-        if (!user) {
-            return res.status(401).json({ message: 'Authentication failed: User not found' });
-        }
-
+        if (!user) return res.status(401).json({ message: 'User not found' });
+        
         req.user = user;
         next();
     } catch (err) {
-        return res.status(401).json({ message: 'Authentication failed: Invalid token' });
+        return res.status(401).json({ message: 'Invalid token' });
     }
 };
 
-const roleValidation = (allowedRoles) => {
+const roleValidation = (levelName) => {
     return (req, res, next) => {
         if (!req.user || !req.user.role) {
-            return res.status(403).json({ message: 'Forbidden: Role not available' });
+            return res.status(403).json({ message: 'Role not found' });
         }
 
-        const userRole = req.user.role;
-        if (allowedRoles.includes(userRole)) {
+        const userRole = req.user.role.toLowerCase();
+        const allowedRoles = config.ROLES[levelName]; // Get array: ["mentor"] or ["mentor", "researcher"]
+
+        if (allowedRoles && allowedRoles.includes(userRole)) {
             next();
         } else {
-            return res.status(403).json({ message: 'Forbidden: You do not have the required permissions' });
+            return res.status(403).json({ message: `Access denied for ${levelName}` });
         }
     };
 };
 
-module.exports = {
-    generateToken,
-    validateToken,
-    roleValidation
-};
+module.exports = { generateToken, validateToken, roleValidation };

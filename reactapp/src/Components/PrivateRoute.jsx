@@ -1,22 +1,20 @@
 import { Navigate, Outlet } from 'react-router-dom';
 import useAuth from '../hooks/useAuth';
+import { ROLE_PERMISSIONS } from '../constants/roleConfig';
 
-const PrivateRoute = ({ allowedRoles }) => {
+const PrivateRoute = ({ requiredLevel }) => {
   const { getUserRole } = useAuth();
-  const role = getUserRole();
+  const role = getUserRole()?.toLowerCase();
 
-  // 1. Check if user is logged in
-  if (!role) {
-    return <Navigate to="/login" replace />;
+  if (!role) return <Navigate to="/login" replace />;
+
+  const allowedRoles = ROLE_PERMISSIONS[requiredLevel];
+
+  if (allowedRoles && allowedRoles.includes(role)) {
+    return <Outlet />;
   }
 
-  // 2. Check if specific roles are required and if user matches
-  if (allowedRoles && !allowedRoles.includes(role)) {
-    return <Navigate to="/home" replace />;
-  }
-
-  // 3. Authorized
-  return <Outlet />;
+  return <Navigate to="/home" replace />;
 };
 
 export default PrivateRoute;
