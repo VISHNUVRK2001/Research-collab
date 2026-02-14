@@ -4,28 +4,23 @@ import Login from '../Components/Login';
 import Signup from '../Components/Signup';
 import HomePage from '../Components/HomePage';
 import Navbar from '../Components/Navbar';
-import ForgotPassword from '../Components/ForgotPassword';
 import PrivateRoute from '../Components/PrivateRoute';
 
-// Mentor Components
+// Mentor & Researcher Components
 import ResearchAreaProfileForm from '../MentorComponents/ResearchAreaProfileForm';
 import ViewResearchProfiles from '../MentorComponents/ViewResearchProfiles';
 import ProposalSubmissions from '../MentorComponents/ProposalSubmissions';
-
-// Researcher Components
 import SubmitProposal from '../ResearcherComponents/SubmitProposal';
 import MySubmissions from '../ResearcherComponents/MySubmissions';
 
 const AppRoutes = () => {
   return (
     <Routes>
-      {/* 1. PUBLIC ROUTES */}
       <Route path="/login" element={<Login />} />
       <Route path="/signup" element={<Signup />} />
-      <Route path="/forgot-password" element={<ForgotPassword />} />
 
-      {/* 2. SHARED PROTECTED ROUTES (minLevel 1: Both Mentor and Researcher) */}
-      <Route element={<PrivateRoute minLevel={1} />}>
+      {/* SHARED ROUTES (LEVEL_3: Both Mentor and Researcher) */}
+      <Route element={<PrivateRoute requiredLevel="LEVEL_3" />}>
         <Route path="/" element={<Navbar />}>
           <Route index element={<Navigate to="/home" />} />
           <Route path="home" element={<HomePage />} />
@@ -33,8 +28,8 @@ const AppRoutes = () => {
           <Route path="submit-proposal/:id" element={<SubmitProposal />} />
           <Route path="my-proposals" element={<MySubmissions />} />
 
-          {/* 3. MENTOR ONLY ROUTES (minLevel 2: Only level 2 and above) */}
-          <Route element={<PrivateRoute minLevel={2} />}>
+          {/* MENTOR ONLY (LEVEL_1: Only mentor) */}
+          <Route element={<PrivateRoute requiredLevel="LEVEL_1" />}>
             <Route path="add-topic" element={<ResearchAreaProfileForm />} />
             <Route path="add-topic/:id" element={<ResearchAreaProfileForm />} />
             <Route path="view-proposals" element={<ProposalSubmissions />} />

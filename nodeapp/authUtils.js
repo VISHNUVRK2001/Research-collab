@@ -33,25 +33,23 @@ const validateToken = async (req, res, next) => {
     }
 };
 
-// --- HIERARCHY LOGIC CHANGE ---
-const roleValidation = (requiredLevel) => {
+
+// We now pass a string like "LEVEL_1" or "LEVEL_3"
+const roleValidation = (levelName) => {
     return (req, res, next) => {
         if (!req.user || !req.user.role) {
             return res.status(403).json({ message: 'Forbidden: Role not available' });
         }
 
-        // 1. Get the numeric value of the user's role from config
-        // (e.g., if role is "mentor", level is 2)
         const userRole = req.user.role.toLowerCase();
-        const userLevel = config.ROLE_LEVELS[userRole] || 0;
+        // Get the array of allowed roles for this specific level (e.g., ["mentor", "researcher"])
+        const allowedRoles = config.ROLES[levelName];
 
-        // 2. Hierarchy Check: If userLevel is equal to or higher than requiredLevel
-        // Example: Mentor (2) >= Required (1) is TRUE. Researcher (1) >= Required (2) is FALSE.
-        if (userLevel >= requiredLevel) {
+        if (allowedRoles && allowedRoles.includes(userRole)) {
             next();
         } else {
             return res.status(403).json({ 
-                message: 'Forbidden: You do not have the required permissions' 
+                message: `Forbidden: This action requires ${levelName} access.` 
             });
         }
     };

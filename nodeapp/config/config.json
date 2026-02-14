@@ -16,12 +16,16 @@
   "SEARCH": {
     "REGEX_OPTIONS": "i"
   },
-    "ROLE_LEVELS": {
-      "researcher": 1,
-      "mentor": 2
-    },
-    "REQUIRED_LEVELS": {
-      "BOTH": 1,
-      "MENTOR_ONLY": 2
-    }
+  "ROLES": {
+    "LEVEL_1": [
+      "mentor"
+    ],
+    "LEVEL_2": [
+      "researcher"
+    ],
+    "LEVEL_3": [
+      "mentor",
+      "researcher"
+    ]
   }
+}

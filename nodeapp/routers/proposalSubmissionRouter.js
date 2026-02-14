@@ -1,16 +1,16 @@
 const config = require('../config/config.json');
 const express = require('express');
 const router = express.Router();
-const proposalSubmissionController = require('../controllers/proposalSubmissionController');
+const controller = require('../controllers/proposalSubmissionController');
 const { validateToken, roleValidation } = require('../authUtils');
 const upload = require('../middleware/upload');
 
-// Shared: BOTH can submit, view their own data, and check status
-router.get('/getByUser', validateToken, roleValidation(config.REQUIRED_LEVELS.BOTH), proposalSubmissionController.getSubmissionsByUserId);
-router.get('/profileIds/getByUser', validateToken, roleValidation(config.REQUIRED_LEVELS.BOTH), proposalSubmissionController.getSubmissionProfileIdsByUser);
-router.post('/add', validateToken, roleValidation(config.REQUIRED_LEVELS.BOTH), upload.single('proposalFile'), proposalSubmissionController.addProposalSubmission);
+// Shared: Submitting and viewing own data (LEVEL_3)
+router.get('/getByUser', validateToken, roleValidation("LEVEL_3"), controller.getSubmissionsByUserId);
+router.get('/profileIds/getByUser', validateToken, roleValidation("LEVEL_3"), controller.getSubmissionProfileIdsByUser);
+router.post('/add', validateToken, roleValidation("LEVEL_3"), upload.single('proposalFile'), controller.addProposalSubmission);
 
-// Mentor Only: Review master list of all proposals
-router.post('/getAll', validateToken, roleValidation(config.REQUIRED_LEVELS.MENTOR_ONLY), proposalSubmissionController.getAllProposalSubmissions);
+// Mentor Only: Master review list (LEVEL_1)
+router.post('/getAll', validateToken, roleValidation("LEVEL_1"), controller.getAllProposalSubmissions);
 
-module.exports = router;    
+module.exports = router;
