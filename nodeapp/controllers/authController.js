@@ -20,8 +20,11 @@ exports.sendOTP = async (req, res) => {
 
         // 2. Generate a secure 6-digit OTP
         const randomOtp = crypto.randomInt(100000, 999999).toString();
-
-        const otp = await Otp.create({user: user._id, otp: randomOtp})
+        const userOtp = await Otp.findOneAndUpdate({user: user._id}, {otp: randomOtp}, {new: true})
+        if(!userOtp){
+            await Otp.create({user: user._id, otp: randomOtp})
+        }
+        // const otp = await Otp.create({user: user._id, otp: randomOtp})
 
         // 4. Send the Email
         const message = MESSAGE.AUTH.OTP.EMAIL_MESSAGE.replace(/\{otp\}/g, randomOtp).replace(/\{min\}/g, config.OTP.EXPIRE_TIME/60);
@@ -35,7 +38,6 @@ exports.sendOTP = async (req, res) => {
         res.status(200).json({ success: true, message: "OTP sent to email" });
 
     } catch (error) {
-        console.error(error);
         res.status(500).json({ message: MESSAGE.COMMON.SERVER_ERROR });
     }
 };
@@ -47,7 +49,6 @@ exports.verifyOTP = async (req, res) => {
         if (!user) return res.status(404).json({ message: "User not found" });
 
         const userOtp = await Otp.findOne({ user: user._id });
-
         if (!userOtp) {
             return res.status(400).json({ message: "OTP expired or not requested." });
         }
@@ -56,7 +57,7 @@ exports.verifyOTP = async (req, res) => {
             return res.status(400).json({ message: "Invalid OTP" });
         }
 
-        await Otp.deleteOne({ _id: userOtp._id });
+        await Otp.deleteOne({ _id: user._id });
 
         const resetToken = generateToken({ id: user._id, purpose: "password_reset" }, process.env.JWT_OTP_EXPIRE);
 
