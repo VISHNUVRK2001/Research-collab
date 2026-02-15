@@ -36,8 +36,12 @@ const proposalSubmissionSchema = new mongoose.Schema({
         required: true
     },
     status: {
-        type: Number,
+        type: Number, // 1: Submitted, 2: Reviewed, 3: Accepted, 4: Rejected, 5: Need Changes
         default: 1
+    },
+    comments: {
+        type: [String],
+        default: []
     },
     proposalFile: {
         type: String,
