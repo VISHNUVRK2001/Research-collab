@@ -10,6 +10,10 @@ import InputField from '../UIComponents/FormComponents/InputField';
 import Button from '../UIComponents/Button';
 import PdfModal from '../UIComponents/Modals/PdfModal';
 import config from '../constants/config.json';
+import CommentActionModal from '../UIComponents/Modals/CommentActionModal';
+import ViewCommentsModal from '../UIComponents/Modals/ViewCommentsModal';
+
+// Simple Modal Component (You can move this to its own file)
 
 const ProposalSubmissions = () => {
     const { callApi, loading } = useApi();
@@ -22,7 +26,14 @@ const ProposalSubmissions = () => {
     const [pdfLoading, setPdfLoading] = useState(false);
     const [viewingResearcher, setViewingResearcher] = useState('');
 
-    // State for API Parameters
+    // Comment Modal States
+    const [isCommentModalOpen, setIsCommentModalOpen] = useState(false);
+    const [isViewModalOpen, setIsViewModalOpen] = useState(false);
+    const [activeProposal, setActiveProposal] = useState(null);
+    const [modalActionStatus, setModalActionStatus] = useState(null);
+    const [tempComments, setTempComments] = useState([""]);
+    const [viewingComments, setViewingComments] = useState([]);
+
     const [params, setParams] = useState({
         page: config.PAGINATION.DEFAULT_PAGE,
         pageSize: config.PAGINATION.DEFAULT_PAGE_SIZE,
@@ -33,18 +44,16 @@ const ProposalSubmissions = () => {
     });
 
     const [searchTerm, setSearchTerm] = useState('');
-
-    // Derived State: Calculate total pages
     const totalPages = Math.ceil(total / params.pageSize) || 1;
 
     const statusMap = {
         1: { label: 'Submitted', color: 'text-gray-600' },
         2: { label: 'Reviewed', color: 'text-blue-600' },
         3: { label: 'Accepted', color: 'text-green-600' },
-        4: { label: 'Rejected', color: 'text-red-600' }
+        4: { label: 'Rejected', color: 'text-red-600' },
+        5: { label: 'Need Changes', color: 'text-orange-500' }
     };
 
-    // 1. Fetch data whenever params change (page, search, etc.)
     const fetchSubmissions = async () => {
         try {
             const response = await callApi('/proposalSubmission/getAll', 'POST', params);
@@ -59,101 +68,117 @@ const ProposalSubmissions = () => {
         fetchSubmissions();
     }, [params]);
 
-    // 2. Debounce Search Logic
     useEffect(() => {
         const delayDebounceFn = setTimeout(() => {
-            setParams(prev => ({ 
-                ...prev, 
-                searchValue: searchTerm, 
-                page: 1 // Reset to page 1 on new search
-            }));
+            setParams(prev => ({ ...prev, searchValue: searchTerm, page: 1 }));
         }, config.DEBOUNCING.TIMER);
         return () => clearTimeout(delayDebounceFn);
     }, [searchTerm]);
 
-    // Actions
-    const handleViewPdf = async (item) => {
+    // PDF Handlers
+    const handleViewPdf = (item) => {
         setViewingResearcher(item.userName);
         setIsPdfModalOpen(true);
-        setPdfLoading(true);
         setPdfUrl(item.proposalFile);
-        setPdfLoading(false);
     };
 
     const closePdfModal = () => {
         setIsPdfModalOpen(false);
-        if (pdfUrl) URL.revokeObjectURL(pdfUrl);
         setPdfUrl(null);
     };
 
+    // Status Update Logic
     const handleUpdateStatus = async (id, newStatus) => {
+        // If status requires comments, open modal
+        if (newStatus === 4 || newStatus === 5) {
+            setActiveProposal(id);
+            setModalActionStatus(newStatus);
+            setTempComments([""]);
+            setIsCommentModalOpen(true);
+        } else {
+            await submitStatusChange(id, newStatus, []);
+        }
+    };
+
+    const submitStatusChange = async (id, newStatus, commentsArray) => {
         try {
-            await callApi(`/proposalSubmission/update/${id}`, 'PUT', { status: newStatus });
-            toast.success(`Proposal ${statusMap[newStatus].label} successfully`);
-            fetchSubmissions(); // Refresh current view
+            await callApi(`/proposalSubmission/update/${id}`, 'PUT', {
+                status: newStatus,
+                comments: commentsArray
+            });
+            toast.success(`Proposal updated to ${statusMap[newStatus].label}`);
+            setIsCommentModalOpen(false);
+            fetchSubmissions();
         } catch (err) {
             toast.error("Update failed");
         }
     };
 
-    // Pagination Handlers
-    const handlePrev = () => {
-        if (params.page > 1) {
-            setParams(prev => ({ ...prev, page: prev.page - 1 }));
-        }
+    const handleCommentSubmit = () => {
+        const filteredComments = tempComments.filter(c => c.trim() !== "");
+        submitStatusChange(activeProposal, modalActionStatus, filteredComments);
     };
 
-    const handleNext = () => {
-        if (params.page < totalPages) {
-            setParams(prev => ({ ...prev, page: prev.page + 1 }));
-        }
+    const openViewComments = (comments) => {
+        setViewingComments(comments);
+        setIsViewModalOpen(true);
     };
+
+    // Pagination Handlers
+    const handlePrev = () => params.page > 1 && setParams(prev => ({ ...prev, page: prev.page - 1 }));
+    const handleNext = () => params.page < totalPages && setParams(prev => ({ ...prev, page: prev.page + 1 }));
 
     return (
         <div className="min-h-screen bg-gray-50 py-12 px-6">
             <div className="max-w-7xl mx-auto bg-white p-8 rounded-2xl shadow-sm border border-gray-100">
-                <h2 className="text-[#005596] text-3xl font-bold text-center mb-8">
-                    Research Proposals for Review
-                </h2>
+                <h2 className="text-[#005596] text-3xl font-bold text-center mb-8">Research Proposals Review</h2>
 
                 <div className="flex gap-4 mb-6 items-center">
                     <div className="w-64">
                         <InputField
                             placeholder="Search by Researcher..."
-                            registration={{
-                                value: searchTerm,
-                                onChange: (e) => setSearchTerm(e.target.value)
-                            }}
+                            registration={{ value: searchTerm, onChange: (e) => setSearchTerm(e.target.value) }}
                         />
                     </div>
                 </div>
 
-                <Table headers={['Researcher Name', 'Field of Study', 'Objective', 'Submission Date', 'Status', 'Action']}>
+                <Table headers={['Researcher Name', 'Field', 'Submission Date', 'Status', 'Action']}>
                     {submissions.length > 0 ? (
                         submissions.map((item) => (
                             <TableRow key={item._id}>
                                 <TableCell>{item.userName}</TableCell>
                                 <TableCell>{item.researchProfile?.fieldOfStudy || 'N/A'}</TableCell>
-                                <TableCell className="max-w-xs truncate">{item.researchProfile?.objective || 'N/A'}</TableCell>
                                 <TableCell>{new Date(item.submissionDate).toLocaleDateString()}</TableCell>
-                                <TableCell className={`font-semibold ${statusMap[item.status]?.color}`}>
-                                    {statusMap[item.status]?.label}
+                                <TableCell>
+                                    <div className="flex items-center gap-2">
+                                        <span className={`font-semibold ${statusMap[item.status]?.color}`}>
+                                            {statusMap[item.status]?.label}
+                                        </span>
+                                        {/* View Comment Icon */}
+                                        <button
+                                            onClick={() => openViewComments(item.comments)}
+                                            className="text-gray-400 hover:text-blue-500"
+                                            title="View Comments"
+                                        >
+                                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-4 h-4">
+                                                <path strokeLinecap="round" strokeLinejoin="round" d="M7.5 8.25h9m-9 3H12m-9.75 1.51c0 1.6 1.123 2.994 2.707 3.227 1.129.166 2.27.293 3.423.379.35.026.67.21.865.501L12 21l2.755-4.133a1.14 1.14 0 0 1 .865-.501 48.172 48.172 0 0 0 3.423-.379c1.584-.233 2.707-1.626 2.707-3.228V6.741c0-1.602-1.123-2.995-2.707-3.228A48.394 48.394 0 0 0 12 3c-2.392 0-4.744.175-7.043.513C3.373 3.746 2.25 5.14 2.25 6.741v6.018Z" />
+                                            </svg>
+                                        </button>
+                                    </div>
                                 </TableCell>
                                 <TableCell>
-                                    <div className="flex gap-2 flex-wrap max-w-[250px]">
-                                        <button
-                                            className="bg-gray-100 text-gray-700 px-3 py-1 rounded text-xs hover:bg-gray-200 transition font-semibold"
-                                            onClick={() => handleViewPdf(item)}
-                                        >
-                                            View
-                                        </button>
-                                        {item.status === 1 && (
-                                            <Button className="!py-1 !px-2 !text-[10px] !w-auto !bg-blue-500" onClick={() => handleUpdateStatus(item._id, 2)}>Review</Button>
-                                        )}
-                                        {(item.status === 1 || item.status === 2 || item.status === 4) && (
+                                    <div className="flex gap-2 flex-wrap max-w-[300px]">
+                                        <button className="bg-gray-100 text-gray-700 px-3 py-1 rounded text-xs hover:bg-gray-200 transition font-semibold" onClick={() => handleViewPdf(item)}>View</button>
+
+                                        {item.status === 1 && <Button className="!py-1 !px-2 !text-[10px] !w-auto !bg-blue-500" onClick={() => handleUpdateStatus(item._id, 2)}>Review</Button>}
+
+                                        {(item.status === 1 || item.status === 2 || item.status === 4 || item.status === 5) && (
                                             <Button className="!py-1 !px-2 !text-[10px] !w-auto !bg-green-500" onClick={() => handleUpdateStatus(item._id, 3)}>Accept</Button>
                                         )}
-                                        {(item.status === 1 || item.status === 2 || item.status === 3) && (
+
+                                        {/* Need Changes Button */}
+                                        <Button className="!py-1 !px-2 !text-[10px] !w-auto !bg-orange-500" onClick={() => handleUpdateStatus(item._id, 5)}>Need Changes</Button>
+                                        {(item.status === 1 || item.status === 2 || item.status === 3|| item.status === 5) && (
                                             <Button className="!py-1 !px-2 !text-[10px] !w-auto !bg-red-500" onClick={() => handleUpdateStatus(item._id, 4)}>Reject</Button>
                                         )}
                                     </div>
@@ -162,43 +187,39 @@ const ProposalSubmissions = () => {
                         ))
                     ) : (
                         <TableRow>
-                            <TableCell colSpan="6" className="text-center py-10 text-gray-400">
-                                {loading ? "Loading submissions..." : "No submissions found."}
+                            <TableCell colSpan="5" className="text-center py-10 text-gray-400">
+                                {loading ? "Loading..." : "No submissions found."}
                             </TableCell>
                         </TableRow>
                     )}
                 </Table>
 
-                {/* Pagination Controls */}
+                {/* Pagination (kept as original) */}
                 <div className="mt-10 flex justify-center items-center gap-4">
-                    <Button
-                        className="!w-24 !py-1.5 !bg-[#005596]"
-                        disabled={params.page === 1 || loading}
-                        onClick={handlePrev}
-                    >
-                        Prev
-                    </Button>
-
-                    <span className="text-sm font-bold text-gray-600">
-                        Page {params.page} of {totalPages}
-                    </span>
-
-                    <Button
-                        className="!w-24 !py-1.5 !bg-[#005596]"
-                        disabled={params.page >= totalPages || loading}
-                        onClick={handleNext}
-                    >
-                        Next
-                    </Button>
+                    <Button className="!w-24 !py-1.5 !bg-[#005596]" disabled={params.page === 1 || loading} onClick={handlePrev}>Prev</Button>
+                    <span className="text-sm font-bold text-gray-600">Page {params.page} of {totalPages}</span>
+                    <Button className="!w-24 !py-1.5 !bg-[#005596]" disabled={params.page >= totalPages || loading} onClick={handleNext}>Next</Button>
                 </div>
             </div>
 
-            <PdfModal
-                isOpen={isPdfModalOpen}
-                onClose={closePdfModal}
-                pdfUrl={pdfUrl}
-                loading={pdfLoading}
-                title={`Proposal - ${viewingResearcher}`}
+            {/* Modal for PDF */}
+            <PdfModal isOpen={isPdfModalOpen} onClose={closePdfModal} pdfUrl={pdfUrl} loading={pdfLoading} title={`Proposal - ${viewingResearcher}`} />
+
+            {/* Modal for adding comments (Reject / Need Changes) */}
+            <CommentActionModal
+                isOpen={isCommentModalOpen}
+                onClose={() => setIsCommentModalOpen(false)}
+                onSubmit={handleCommentSubmit}
+                title={modalActionStatus === 5 ? "Request Changes" : "Reject Proposal"}
+                comments={tempComments}
+                setComments={setTempComments}
+            />
+
+            {/* Modal for viewing comments history */}
+            <ViewCommentsModal
+                isOpen={isViewModalOpen}
+                onClose={() => setIsViewModalOpen(false)}
+                comments={viewingComments}
             />
         </div>
     );

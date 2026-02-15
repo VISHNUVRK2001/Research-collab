@@ -29,9 +29,10 @@ app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerDocument));
 app.use(
   OpenApiValidator.middleware({
     apiSpec: './openapi.yaml',
-    validateRequests: true, // Validates body, query, and params
-    validateResponses: false, // Optional: useful during development
-    ignorePaths: /^\/proposalSubmission\/add/ 
+    // Matches paths starting with /proposalSubmission/ followed by add OR update
+    ignorePaths: /^\/proposalSubmission\/(add|update)/, 
+    validateRequests: true,
+    validateResponses: false
   })
 );
 
@@ -47,6 +48,7 @@ app.use('/proposalSubmission', proposalSubmissionRouter);
 
 // 6. Global Error Handler (Crucial for Catching Validation Errors)
 app.use((err, req, res, next) => {
+  console.log(err);
   res.status(err.status || 500).json({
     message: err.message || "Internal Server Error",
     errors: err.errors,

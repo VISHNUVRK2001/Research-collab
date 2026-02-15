@@ -32,7 +32,7 @@ const getAllProposalSubmissions = async (req, res) => {
                     as: 'researchProfile'
                 }
             },
-            { $unwind: '$researchProfile' },
+            { $unwind: {path :'$researchProfile', preserveNullAndEmptyArrays: true } },
 
             // 3. Search logic using config regex options
             ...(searchValue ? [{
@@ -98,7 +98,7 @@ const getSubmissionsByUserId = async (req, res) => {
                     from: 'researchareaprofiles',
                     localField: 'researchProfileId',
                     foreignField: '_id',
-                    as: 'researchProfile'
+                    as: 'researchProfile'   
                 }
             },
             { $unwind: '$researchProfile' },
@@ -130,6 +130,7 @@ const getSubmissionsByUserId = async (req, res) => {
 
         const total = result[0].metadata[0]?.total || 0;
         const submissions = result[0].data;
+        
 
         res.status(200).json({
             submissions,
@@ -193,19 +194,25 @@ const addProposalSubmission = async (req, res) => {
 
 const updateProposalSubmission = async (req, res) => {
     try {
+        let updateData = { ...req.body };
+
+        if (req.file) {
+            updateData.proposalFile = req.file.location; 
+        }
+
         const submission = await ProposalSubmission.findOneAndUpdate(
             { _id: req.params.id, isDeleted: false }, 
-            req.body,
+            updateData,
             { new: true }
         );
 
         if (submission) {
-            res.status(200).json({ message: messages.PROPOSAL.UPDATE_SUCCESS });
+            res.status(200).json({ message: "Update successful" });
         } else {
-            res.status(404).json({ message: messages.PROPOSAL.NOT_FOUND });
+            res.status(404).json({ message: "Not found" });
         }
     } catch (error) {
-        res.status(500).json({ message: error.message || messages.COMMON.SERVER_ERROR });
+        res.status(500).json({ message: error.message });
     }
 };
 

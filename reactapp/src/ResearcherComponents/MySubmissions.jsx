@@ -12,15 +12,17 @@ import Button from '../UIComponents/Button';
 import ConfirmModal from '../UIComponents/Modals/ConfirmModal';
 import PdfModal from '../UIComponents/Modals/PdfModal';
 import ProfileModal from '../UIComponents/Modals/ProfileModal';
+import ViewCommentsModal from '../UIComponents/Modals/ViewCommentsModal'; // Imported as requested
+import { useNavigate } from 'react-router-dom';
 
 const MySubmissions = () => {
     const { callApi, loading } = useApi();
-    
+
     // Data States
     const [submissions, setSubmissions] = useState([]);
     const [searchTerm, setSearchTerm] = useState('');
     const [debouncedSearch, setDebouncedSearch] = useState('');
-    
+
     // Pagination States
     const [currentPage, setCurrentPage] = useState(config.PAGINATION.DEFAULT_PAGE);
     const [totalPages, setTotalPages] = useState(1);
@@ -35,29 +37,35 @@ const MySubmissions = () => {
     const [deleteId, setDeleteId] = useState(null);
     const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
 
+    // Comment Modal States
+    const [isViewModalOpen, setIsViewModalOpen] = useState(false);
+    const [viewingComments, setViewingComments] = useState([]);
+
+    const navigate = useNavigate()
+
     // 1. Debounce Logic for Search
     useEffect(() => {
         const timer = setTimeout(() => {
             setDebouncedSearch(searchTerm);
-            setCurrentPage(1); // Reset to page 1 on new search
+            setCurrentPage(1);
         }, config.DEBOUNCING.TIMER);
         return () => clearTimeout(timer);
     }, [searchTerm]);
 
-    // 2. Fetch Logic (Triggers on Page or Search change)
+    // 2. Fetch Logic
     const fetchMySubmissions = async () => {
         try {
             const params = new URLSearchParams({
                 page: currentPage,
                 pageSize: config.PAGINATION.DEFAULT_PAGE_SIZE
             });
-    
+
             if (debouncedSearch.trim() !== "") {
                 params.append('search', debouncedSearch);
             }
-    
+
             const response = await callApi(`/proposalSubmission/getByUser?${params.toString()}`, 'GET');
-            
+
             setSubmissions(response.submissions);
             setTotalPages(response.totalPages);
             setTotalRecords(response.total);
@@ -93,14 +101,32 @@ const MySubmissions = () => {
             await callApi(`/proposalSubmission/delete/${deleteId}`, 'DELETE');
             toast.success("Submission deleted");
             setIsDeleteModalOpen(false);
-            fetchMySubmissions(); // Refresh
+            fetchMySubmissions();
         } catch (err) {
             toast.error("Delete failed");
         }
     };
 
-    const statusColors = { 1: 'text-gray-600', 2: 'text-blue-600', 3: 'text-green-600', 4: 'text-red-600' };
-    const statusLabels = { 1: 'Submitted', 2: 'Reviewed', 3: 'Accepted', 4: 'Rejected' };
+    const handleOpenComments = (comments) => {
+        setViewingComments(comments || []);
+        setIsViewModalOpen(true);
+    };
+
+    // Constants for mapping
+    const statusColors = {
+        1: 'text-gray-600',
+        2: 'text-blue-600',
+        3: 'text-green-600',
+        4: 'text-red-600',
+        5: 'text-orange-500' // Need Changes
+    };
+    const statusLabels = {
+        1: 'Submitted',
+        2: 'Reviewed',
+        3: 'Accepted',
+        4: 'Rejected',
+        5: 'Need Changes'
+    };
 
     return (
         <div className="min-h-screen bg-gray-50 py-10 px-6">
@@ -108,7 +134,7 @@ const MySubmissions = () => {
                 <h2 className="text-[#005596] text-3xl font-bold text-center mb-10">My Research Submissions</h2>
 
                 <div className="mb-8 w-full max-w-xs">
-                    <InputField 
+                    <InputField
                         placeholder="Search by title or field..."
                         registration={{
                             value: searchTerm,
@@ -126,13 +152,37 @@ const MySubmissions = () => {
                                     {item.researchProfile?.title || 'N/A'}
                                 </TableCell>
                                 <TableCell>{new Date(item.submissionDate).toLocaleDateString()}</TableCell>
-                                <TableCell className={`font-bold ${statusColors[item.status]}`}>
-                                    {statusLabels[item.status]}
+                                <TableCell>
+                                    <div className="flex items-center gap-2">
+                                        <span className={`font-bold ${statusColors[item.status]}`}>
+                                            {statusLabels[item.status]}
+                                        </span>
+                                        {/* Icon shown only for Rejected (4) and Need Changes (5) */}
+                                        {(item.status === 4 || item.status === 5) && (
+                                            <button
+                                                onClick={() => handleOpenComments(item.comments)}
+                                                className="text-gray-400 hover:text-blue-600 transition"
+                                                title="View Admin Comments"
+                                            >
+                                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-5 h-5">
+                                                    <path strokeLinecap="round" strokeLinejoin="round" d="M7.5 8.25h9m-9 3H12m-9.75 1.51c0 1.6 1.123 2.994 2.707 3.227 1.129.166 2.27.293 3.423.379.35.026.67.21.865.501L12 21l2.755-4.133a1.14 1.14 0 0 1 .865-.501 48.172 48.172 0 0 0 3.423-.379c1.584-.233 2.707-1.626 2.707-3.228V6.741c0-1.602-1.123-2.995-2.707-3.228A48.394 48.394 0 0 0 12 3c-2.392 0-4.744.175-7.043.513C3.373 3.746 2.25 5.14 2.25 6.741v6.018Z" />
+                                                </svg>
+                                            </button>
+                                        )}
+                                    </div>
                                 </TableCell>
                                 <TableCell>
                                     <div className="flex gap-2">
                                         <button onClick={() => handleViewProfile(item.researchProfileId)} className="bg-[#005596] text-white px-3 py-1.5 rounded text-[11px] font-semibold hover:bg-[#00447a]">View Profile</button>
                                         <button onClick={() => handleViewProposal(item.proposalFile)} className="bg-[#005596] text-white px-3 py-1.5 rounded text-[11px] font-semibold hover:bg-[#00447a]">View Proposal</button>
+                                        {(item.status === 1 || item.status === 5) && (
+                                            <button
+                                                onClick={() => navigate(`/submit-proposal/${item._id}`)}
+                                                className="bg-orange-500 text-white px-3 py-1.5 rounded text-[11px] font-semibold hover:bg-orange-600 transition"
+                                            >
+                                                Update
+                                            </button>
+                                        )}
                                         <button onClick={() => { setDeleteId(item._id); setIsDeleteModalOpen(true); }} disabled={item.status !== 1}
                                             className={`${item.status === 1 ? 'bg-red-500 hover:bg-red-600' : 'bg-gray-300 cursor-not-allowed'} text-white px-3 py-1.5 rounded text-[11px] font-semibold transition`}>Delete</button>
                                     </div>
@@ -150,8 +200,8 @@ const MySubmissions = () => {
 
                 {/* Pagination Controls */}
                 <div className="mt-8 flex justify-center items-center gap-4">
-                    <Button 
-                        className="!w-20 !py-1 !bg-[#005596]" 
+                    <Button
+                        className="!w-20 !py-1 !bg-[#005596]"
                         disabled={currentPage === 1 || loading}
                         onClick={() => setCurrentPage(prev => prev - 1)}
                     >
@@ -160,8 +210,8 @@ const MySubmissions = () => {
                     <span className="text-sm font-medium text-gray-600">
                         Page {currentPage} of {totalPages || 1}
                     </span>
-                    <Button 
-                        className="!w-20 !py-1 !bg-[#005596]" 
+                    <Button
+                        className="!w-20 !py-1 !bg-[#005596]"
                         disabled={currentPage === totalPages || totalPages === 0 || loading}
                         onClick={() => setCurrentPage(prev => prev + 1)}
                     >
@@ -170,10 +220,17 @@ const MySubmissions = () => {
                 </div>
             </div>
 
-            {/* Modals remain the same... */}
+            {/* Modals */}
             <ProfileModal isOpen={isProfileModalOpen} onClose={() => setIsProfileModalOpen(false)} profile={selectedProfile} />
             <PdfModal isOpen={isPdfModalOpen} onClose={() => { setIsPdfModalOpen(false); if (pdfUrl) URL.revokeObjectURL(pdfUrl); setPdfUrl(null); }} pdfUrl={pdfUrl} loading={pdfLoading} title="Research Proposal" />
             <ConfirmModal isOpen={isDeleteModalOpen} onClose={() => setIsDeleteModalOpen(false)} onConfirm={handleDelete} loading={loading} title="Delete Submission" message="Are you sure you want to delete this submission?" />
+
+            {/* View Comments Modal */}
+            <ViewCommentsModal
+                isOpen={isViewModalOpen}
+                onClose={() => setIsViewModalOpen(false)}
+                comments={viewingComments}
+            />
         </div>
     );
 };
