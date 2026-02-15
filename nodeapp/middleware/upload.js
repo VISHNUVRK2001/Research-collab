@@ -37,18 +37,19 @@ const upload = multer({
         s3: s3Client,
         bucket: process.env.AWS_BUCKET_NAME,
         contentType: multerS3.AUTO_CONTENT_TYPE,
+        contentDisposition: 'inline',
         metadata: (req, file, cb) => {
             cb(null, { fieldName: file.fieldname });
         },
         key: (req, file, cb) => {
             const finalName = renameFile(file);
             cb(null, finalName);
-        },
-        fileFilter: fileFilter,
-        limits: {
-            fileSize: config.FILE_SETTINGS.FILE_SIZE_LIMIT
         }
     }),
+    fileFilter: fileFilter,
+    limits: {
+        fileSize: config.FILE_SETTINGS.FILE_SIZE_LIMIT
+    }
 });
 
 module.exports = upload;
