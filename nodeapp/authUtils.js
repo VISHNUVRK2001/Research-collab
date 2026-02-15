@@ -16,7 +16,8 @@ const validateToken = async (req, res, next) => {
 
     try {
         const decoded = jwt.verify(token, secretKey);
-        const user = await User.findById(decoded.id).select('-password');
+        console.log(decoded);
+        const user = await User.findById(decoded.userId).select('-password');
         if (!user) return res.status(401).json({ message: 'User not found' });
         
         req.user = user;
@@ -37,7 +38,7 @@ const roleValidation = (levelName) => {
 
         const userRole = req.user.role.toLowerCase();
         const allowedRoles = config.ROLES[levelName]; // Get array: ["mentor"] or ["mentor", "researcher"]
-
+        console.log(allowedRoles, userRole);
         if (allowedRoles && allowedRoles.includes(userRole)) {
             next();
         } else {
