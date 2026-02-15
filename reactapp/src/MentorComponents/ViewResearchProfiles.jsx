@@ -11,17 +11,18 @@ import InputField from '../UIComponents/FormComponents/InputField';
 import Button from '../UIComponents/Button';
 import { useNavigate } from 'react-router-dom';
 import config from '../constants/config.json'
+import TableSkeleton from '../UIComponents/Skeleton/TableSkeleton';
 
 const ViewResearchProfiles = () => {
   const { callApi, loading } = useApi();
-  const { getUserRole } = useAuth(); 
+  const { getUserRole } = useAuth();
   const navigate = useNavigate();
 
   const [profiles, setProfiles] = useState([]);
   const [pagination, setPagination] = useState({ currentPage: 1, totalPages: 1 });
   const [searchTerm, setSearchTerm] = useState('');
   const [debouncedSearch, setDebouncedSearch] = useState('');
-  
+
   const [submittedProfileIds, setSubmittedProfileIds] = useState([]);
 
   const [selectedId, setSelectedId] = useState(null);
@@ -49,10 +50,10 @@ const ViewResearchProfiles = () => {
       });
 
       // 2. If Researcher, fetch their specific submissions to toggle "Submitted" button
-      if (role === 'researcher') { 
+      if (role === 'researcher') {
         const submissions = await callApi(`/proposalSubmission/profileIds/getByUser`, 'GET');
         const submissionIds = submissions.map(data => data.researchProfileId)
-        
+
         setSubmittedProfileIds(submissionIds);
       }
     } catch (err) {
@@ -69,7 +70,7 @@ const ViewResearchProfiles = () => {
       await callApi(`/researchAreaProfile/delete/${selectedId}`, 'DELETE');
       toast.success("Profile deleted");
       setIsDeleteModalOpen(false);
-      fetchData(); 
+      fetchData();
     } catch (err) {
       toast.error("Delete failed");
     }
@@ -78,7 +79,7 @@ const ViewResearchProfiles = () => {
   return (
     <div className="min-h-screen bg-gray-50 py-10 px-6">
       <div className="max-w-7xl mx-auto bg-white rounded-2xl shadow-sm border border-gray-100 p-8">
-        
+
         <h2 className="text-[#005596] text-3xl font-bold text-center mb-8">Research Topics</h2>
 
         <div className="mb-6 w-full max-w-sm">
@@ -93,10 +94,13 @@ const ViewResearchProfiles = () => {
         </div>
 
         <Table headers={['Title', 'Field of Study', 'Collaboration', 'Outcome', 'Objective', 'Action']}>
-          {profiles.length > 0 ? (
+          {loading ? (
+            /* 1. Show Skeleton while loading */
+            <TableSkeleton rows={5} columns={6} />
+          ) : profiles.length > 0 ? (
+            /* 2. Show actual data when loading finishes */
             profiles.map((item) => {
               const isAlreadySubmitted = submittedProfileIds.includes(item._id);
-
               return (
                 <TableRow key={item._id}>
                   <TableCell className="font-semibold">{item.title}</TableCell>
@@ -106,40 +110,17 @@ const ViewResearchProfiles = () => {
                   <TableCell className="max-w-xs truncate">{item.objective}</TableCell>
                   <TableCell>
                     <div className="flex flex-col gap-2">
-                      {/* ROLE LOGIC: MENTOR */}
                       {role === 'mentor' && (
                         <>
-                          <Button 
-                            className="!py-1 !text-xs" 
-                            onClick={() => navigate(`/add-topic/${item._id}`)} 
-                          >
-                            Edit
-                          </Button>
-                          <Button 
-                            onClick={() => { setSelectedId(item._id); setIsDeleteModalOpen(true); }}
-                            className="!py-1 w-full bg-red-500 hover:bg-red-600 text-white font-semibold rounded-md text-xs transition"
-                          >
-                            Delete
-                          </Button>
+                          <Button className="!py-1 !text-xs" onClick={() => navigate(`/add-topic/${item._id}`)}>Edit</Button>
+                          <Button onClick={() => { setSelectedId(item._id); setIsDeleteModalOpen(true); }} className="!py-1 w-full bg-red-500 hover:bg-red-600 text-white font-semibold rounded-md text-xs transition">Delete</Button>
                         </>
                       )}
-
-                      {/* ROLE LOGIC: RESEARCHER */}
                       {role === 'researcher' && (
                         isAlreadySubmitted ? (
-                          <Button 
-                            className="!py-1 !text-xs bg-gray-400 cursor-not-allowed" 
-                            disabled
-                          >
-                            Submitted
-                          </Button>
+                          <Button className="!py-1 !text-xs bg-gray-400 cursor-not-allowed" disabled>Submitted</Button>
                         ) : (
-                          <Button 
-                            className="!py-1 !text-xs bg-green-600 hover:bg-green-700" 
-                            onClick={() => navigate(`/submit-proposal/${item._id}`)}
-                          >
-                            Submit Proposal
-                          </Button>
+                          <Button className="!py-1 !text-xs bg-green-600 hover:bg-green-700" onClick={() => navigate(`/submit-proposal/${item._id}`)}>Submit Proposal</Button>
                         )
                       )}
                     </div>
@@ -148,9 +129,10 @@ const ViewResearchProfiles = () => {
               );
             })
           ) : (
+            /* 3. Show "No Data" if loading is false and array is empty */
             <TableRow>
-              <TableCell colSpan="6" className="text-center py-10">
-                {loading ? "Loading..." : "No profiles found."}
+              <TableCell colSpan="6" className="text-center py-10 text-gray-400 font-medium">
+                No profiles found.
               </TableCell>
             </TableRow>
           )}
@@ -164,7 +146,7 @@ const ViewResearchProfiles = () => {
           >
             Prev
           </Button>
-          
+
           <span className="text-sm font-bold text-gray-600">
             Page {pagination.currentPage} of {pagination.totalPages}
           </span>

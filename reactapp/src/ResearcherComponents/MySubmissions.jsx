@@ -12,11 +12,16 @@ import Button from '../UIComponents/Button';
 import ConfirmModal from '../UIComponents/Modals/ConfirmModal';
 import PdfModal from '../UIComponents/Modals/PdfModal';
 import ProfileModal from '../UIComponents/Modals/ProfileModal';
-import ViewCommentsModal from '../UIComponents/Modals/ViewCommentsModal'; // Imported as requested
+import ViewCommentsModal from '../UIComponents/Modals/ViewCommentsModal';
+import SubmissionDetailsModal from '../UIComponents/Modals/SubmissionDetailsModal'; // New Import
 import { useNavigate } from 'react-router-dom';
+import TableSkeleton from '../UIComponents/Skeleton/TableSkeleton';
 
 const MySubmissions = () => {
-    const { callApi, loading } = useApi();
+    const { callApi } = useApi();
+    const navigate = useNavigate();
+
+    const [loading, setLoading] = useState(false);
 
     // Data States
     const [submissions, setSubmissions] = useState([]);
@@ -31,6 +36,10 @@ const MySubmissions = () => {
     // Modal States
     const [selectedProfile, setSelectedProfile] = useState(null);
     const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
+    
+    const [selectedSubmission, setSelectedSubmission] = useState(null); // State for Title Click
+    const [isSubmissionModalOpen, setIsSubmissionModalOpen] = useState(false);
+
     const [pdfUrl, setPdfUrl] = useState(null);
     const [isPdfModalOpen, setIsPdfModalOpen] = useState(false);
     const [pdfLoading, setPdfLoading] = useState(false);
@@ -40,8 +49,6 @@ const MySubmissions = () => {
     // Comment Modal States
     const [isViewModalOpen, setIsViewModalOpen] = useState(false);
     const [viewingComments, setViewingComments] = useState([]);
-
-    const navigate = useNavigate()
 
     // 1. Debounce Logic for Search
     useEffect(() => {
@@ -55,6 +62,7 @@ const MySubmissions = () => {
     // 2. Fetch Logic
     const fetchMySubmissions = async () => {
         try {
+            setLoading(true);
             const params = new URLSearchParams({
                 page: currentPage,
                 pageSize: config.PAGINATION.DEFAULT_PAGE_SIZE
@@ -69,7 +77,9 @@ const MySubmissions = () => {
             setSubmissions(response.submissions);
             setTotalPages(response.totalPages);
             setTotalRecords(response.total);
+            setLoading(false);
         } catch (err) {
+            setLoading(false);
             toast.error("Failed to load submissions");
         }
     };
@@ -79,6 +89,11 @@ const MySubmissions = () => {
     }, [currentPage, debouncedSearch]);
 
     // Actions
+    const handleOpenSubmissionDetails = (item) => {
+        setSelectedSubmission(item);
+        setIsSubmissionModalOpen(true);
+    };
+
     const handleViewProfile = async (profileId) => {
         try {
             const data = await callApi(`/researchAreaProfile/getById/${profileId}`, 'GET');
@@ -112,13 +127,12 @@ const MySubmissions = () => {
         setIsViewModalOpen(true);
     };
 
-    // Constants for mapping
     const statusColors = {
         1: 'text-gray-600',
         2: 'text-blue-600',
         3: 'text-green-600',
         4: 'text-red-600',
-        5: 'text-orange-500' // Need Changes
+        5: 'text-orange-500' 
     };
     const statusLabels = {
         1: 'Submitted',
@@ -135,7 +149,7 @@ const MySubmissions = () => {
 
                 <div className="mb-8 w-full max-w-xs">
                     <InputField
-                        placeholder="Search by title or field..."
+                        placeholder="Search by title..."
                         registration={{
                             value: searchTerm,
                             onChange: (e) => setSearchTerm(e.target.value)
@@ -144,20 +158,31 @@ const MySubmissions = () => {
                 </div>
 
                 <Table headers={['SNo', 'Title', 'Submission Date', 'Status', 'Action']}>
-                    {submissions.length > 0 ? (
+                    {loading ? (
+                        <TableSkeleton rows={config.PAGINATION.DEFAULT_PAGE_SIZE} columns={5} />
+                    ) : submissions.length > 0 ? (
                         submissions.map((item, index) => (
                             <TableRow key={item._id}>
-                                <TableCell>{(currentPage - 1) * config.PAGINATION.DEFAULT_PAGE_SIZE + (index + 1)}</TableCell>
-                                <TableCell className="font-medium text-gray-700">
-                                    {item.researchProfile?.title || 'N/A'}
+                                <TableCell>
+                                    {(currentPage - 1) * config.PAGINATION.DEFAULT_PAGE_SIZE + (index + 1)}
                                 </TableCell>
+                                
+                                {/* Clickable Title to show details */}
+                                <TableCell>
+                                    <button
+                                        onClick={() => handleOpenSubmissionDetails(item)}
+                                        className="text-[#005596] font-semibold hover:underline text-left transition-colors"
+                                    >
+                                        {item.researchProfile?.title || 'N/A'}
+                                    </button>
+                                </TableCell>
+
                                 <TableCell>{new Date(item.submissionDate).toLocaleDateString()}</TableCell>
                                 <TableCell>
                                     <div className="flex items-center gap-2">
                                         <span className={`font-bold ${statusColors[item.status]}`}>
                                             {statusLabels[item.status]}
                                         </span>
-                                        {/* Icon shown only for Rejected (4) and Need Changes (5) */}
                                         {(item.status === 4 || item.status === 5) && (
                                             <button
                                                 onClick={() => handleOpenComments(item.comments)}
@@ -175,6 +200,7 @@ const MySubmissions = () => {
                                     <div className="flex gap-2">
                                         <button onClick={() => handleViewProfile(item.researchProfileId)} className="bg-[#005596] text-white px-3 py-1.5 rounded text-[11px] font-semibold hover:bg-[#00447a]">View Profile</button>
                                         <button onClick={() => handleViewProposal(item.proposalFile)} className="bg-[#005596] text-white px-3 py-1.5 rounded text-[11px] font-semibold hover:bg-[#00447a]">View Proposal</button>
+
                                         {(item.status === 1 || item.status === 5) && (
                                             <button
                                                 onClick={() => navigate(`/submit-proposal/${item._id}`)}
@@ -183,8 +209,14 @@ const MySubmissions = () => {
                                                 Update
                                             </button>
                                         )}
-                                        <button onClick={() => { setDeleteId(item._id); setIsDeleteModalOpen(true); }} disabled={item.status !== 1}
-                                            className={`${item.status === 1 ? 'bg-red-500 hover:bg-red-600' : 'bg-gray-300 cursor-not-allowed'} text-white px-3 py-1.5 rounded text-[11px] font-semibold transition`}>Delete</button>
+
+                                        <button
+                                            onClick={() => { setDeleteId(item._id); setIsDeleteModalOpen(true); }}
+                                            disabled={item.status !== 1}
+                                            className={`${item.status === 1 ? 'bg-red-500 hover:bg-red-600' : 'bg-gray-300 cursor-not-allowed'} text-white px-3 py-1.5 rounded text-[11px] font-semibold transition`}
+                                        >
+                                            Delete
+                                        </button>
                                     </div>
                                 </TableCell>
                             </TableRow>
@@ -192,7 +224,7 @@ const MySubmissions = () => {
                     ) : (
                         <TableRow>
                             <TableCell colSpan="5" className="text-center py-10 text-gray-400">
-                                {loading ? "Loading..." : "No submissions found."}
+                                No submissions found.
                             </TableCell>
                         </TableRow>
                     )}
@@ -222,10 +254,17 @@ const MySubmissions = () => {
 
             {/* Modals */}
             <ProfileModal isOpen={isProfileModalOpen} onClose={() => setIsProfileModalOpen(false)} profile={selectedProfile} />
+            
+            {/* Modal for proposal text details */}
+            <SubmissionDetailsModal 
+                isOpen={isSubmissionModalOpen} 
+                onClose={() => setIsSubmissionModalOpen(false)} 
+                submission={selectedSubmission} 
+            />
+
             <PdfModal isOpen={isPdfModalOpen} onClose={() => { setIsPdfModalOpen(false); if (pdfUrl) URL.revokeObjectURL(pdfUrl); setPdfUrl(null); }} pdfUrl={pdfUrl} loading={pdfLoading} title="Research Proposal" />
             <ConfirmModal isOpen={isDeleteModalOpen} onClose={() => setIsDeleteModalOpen(false)} onConfirm={handleDelete} loading={loading} title="Delete Submission" message="Are you sure you want to delete this submission?" />
 
-            {/* View Comments Modal */}
             <ViewCommentsModal
                 isOpen={isViewModalOpen}
                 onClose={() => setIsViewModalOpen(false)}

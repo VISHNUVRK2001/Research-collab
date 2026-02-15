@@ -8,6 +8,7 @@ import useApi from '../hooks/useApi';
 import Textarea from '../UIComponents/FormComponents/Textarea';
 import Button from '../UIComponents/Button';
 import messages from '../constants/proposalFormMessages.json';
+import Loader from '../UIComponents/Loader';
 
 const SubmitProposal = () => {
   const { id } = useParams(); // This is the researchProfileId
@@ -101,7 +102,11 @@ const SubmitProposal = () => {
   };
 
   if (fetchingData) {
-    return <div className="min-h-screen flex items-center justify-center">Loading proposal details...</div>;
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-gray-50">
+         <Loader message="Fetching proposal details..." />
+      </div>
+    );
   }
 
   return (

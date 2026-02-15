@@ -162,7 +162,7 @@ const getProposalSubmissionById = async (req, res) => {
             _id: req.params.id, 
             isDeleted: false 
         }).populate('researchProfileId');
-
+        
         if (submission) {
             res.status(200).json(submission);
         } else {
