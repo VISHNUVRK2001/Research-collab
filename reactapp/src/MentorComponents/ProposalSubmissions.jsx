@@ -102,7 +102,7 @@ const ProposalSubmissions = () => {
 
     const submitStatusChange = async (id, newStatus, commentsArray) => {
         try {
-            await callApi(`/proposalSubmission/update/${id}`, 'PUT', {
+            await callApi(`/proposalSubmission/updateStatus/${id}`, 'PUT', {
                 status: newStatus,
                 comments: commentsArray
             });
