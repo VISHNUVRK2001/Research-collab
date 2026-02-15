@@ -207,9 +207,28 @@ const updateProposalSubmission = async (req, res) => {
         );
 
         if (submission) {
-            res.status(200).json({ message: "Update successful" });
+            res.status(200).json({ message: messages.PROPOSAL.UPDATE_SUCCESS });
         } else {
-            res.status(404).json({ message: "Not found" });
+            res.status(404).json({ message: messages.PROPOSAL.NOT_FOUND });
+        }
+    } catch (error) {
+        res.status(500).json({ message: error.message });
+    }
+};
+
+const updateProposalStatus = async (req, res) => {
+    try {
+
+        const submission = await ProposalSubmission.findOneAndUpdate(
+            { _id: req.params.id, isDeleted: false }, 
+            req.body,
+            { new: true }
+        );
+
+        if (submission) {
+            res.status(200).json({ message: messages.PROPOSAL.UPDATE_SUCCESS });
+        } else {
+            res.status(404).json({ message: messages.PROPOSAL.NOT_FOUND });
         }
     } catch (error) {
         res.status(500).json({ message: error.message });
@@ -244,5 +263,6 @@ module.exports = {
     getSubmissionProfileIdsByUser,
     addProposalSubmission,
     updateProposalSubmission,
+    updateProposalStatus,
     deleteProposalSubmission
 };

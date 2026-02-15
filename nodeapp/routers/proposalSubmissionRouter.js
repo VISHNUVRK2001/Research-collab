@@ -15,6 +15,7 @@ router.get('/profileIds/getByUser', validateToken, roleValidation("LEVEL_2"), co
 router.get('/getById/:id', validateToken, roleValidation("LEVEL_3"), controller.getProposalSubmissionById);
 router.post('/add', validateToken, roleValidation("LEVEL_2"), upload.single('proposalFile'), controller.addProposalSubmission);
 router.put('/update/:id', validateToken, roleValidation("LEVEL_2"), upload.single('proposalFile'), controller.updateProposalSubmission);
+router.put('/updateStatus/:id', validateToken, roleValidation("LEVEL_1"), controller.updateProposalStatus);
 router.delete('/delete/:id', validateToken, roleValidation("LEVEL_2"), controller.deleteProposalSubmission);
 
 module.exports = router;
