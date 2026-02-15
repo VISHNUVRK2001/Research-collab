@@ -12,8 +12,9 @@ import PdfModal from '../UIComponents/Modals/PdfModal';
 import config from '../constants/config.json';
 import CommentActionModal from '../UIComponents/Modals/CommentActionModal';
 import ViewCommentsModal from '../UIComponents/Modals/ViewCommentsModal';
-
-// Simple Modal Component (You can move this to its own file)
+import TableSkeleton from '../UIComponents/Skeleton/TableSkeleton';
+import ProfileModal from '../UIComponents/Modals/ProfileModal'; // Your existing modal
+import SubmissionDetailsModal from '../UIComponents/Modals/SubmissionDetailsModal'; // New modal
 
 const ProposalSubmissions = () => {
     const { callApi, loading } = useApi();
@@ -25,6 +26,12 @@ const ProposalSubmissions = () => {
     const [pdfUrl, setPdfUrl] = useState(null);
     const [pdfLoading, setPdfLoading] = useState(false);
     const [viewingResearcher, setViewingResearcher] = useState('');
+
+    // Detail Modal States
+    const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
+    const [selectedProfile, setSelectedProfile] = useState(null);
+    const [isSubmissionModalOpen, setIsSubmissionModalOpen] = useState(false);
+    const [selectedSubmission, setSelectedSubmission] = useState(null);
 
     // Comment Modal States
     const [isCommentModalOpen, setIsCommentModalOpen] = useState(false);
@@ -75,7 +82,17 @@ const ProposalSubmissions = () => {
         return () => clearTimeout(delayDebounceFn);
     }, [searchTerm]);
 
-    // PDF Handlers
+    // Detail Handlers
+    const handleOpenResearcherDetails = (item) => {
+        setSelectedSubmission(item);
+        setIsSubmissionModalOpen(true);
+    };
+
+    const handleOpenTopicDetails = (profile) => {
+        setSelectedProfile(profile);
+        setIsProfileModalOpen(true);
+    };
+
     const handleViewPdf = (item) => {
         setViewingResearcher(item.userName);
         setIsPdfModalOpen(true);
@@ -87,9 +104,7 @@ const ProposalSubmissions = () => {
         setPdfUrl(null);
     };
 
-    // Status Update Logic
     const handleUpdateStatus = async (id, newStatus) => {
-        // If status requires comments, open modal
         if (newStatus === 4 || newStatus === 5) {
             setActiveProposal(id);
             setModalActionStatus(newStatus);
@@ -124,7 +139,6 @@ const ProposalSubmissions = () => {
         setIsViewModalOpen(true);
     };
 
-    // Pagination Handlers
     const handlePrev = () => params.page > 1 && setParams(prev => ({ ...prev, page: prev.page - 1 }));
     const handleNext = () => params.page < totalPages && setParams(prev => ({ ...prev, page: prev.page + 1 }));
 
@@ -142,19 +156,38 @@ const ProposalSubmissions = () => {
                     </div>
                 </div>
 
-                <Table headers={['Researcher Name', 'Field', 'Submission Date', 'Status', 'Action']}>
-                    {submissions.length > 0 ? (
+                <Table headers={['Researcher Name', 'Research Topic', 'Submission Date', 'Status', 'Action']}>
+                    {loading ? (
+                        <TableSkeleton rows={config.PAGINATION.DEFAULT_PAGE_SIZE} columns={5} />
+                    ) : submissions.length > 0 ? (
                         submissions.map((item) => (
                             <TableRow key={item._id}>
-                                <TableCell>{item.userName}</TableCell>
-                                <TableCell>{item.researchProfile?.fieldOfStudy || 'N/A'}</TableCell>
+                                {/* Clickable Researcher Name */}
+                                <TableCell>
+                                    <button 
+                                        onClick={() => handleOpenResearcherDetails(item)}
+                                        className="text-[#005596] font-semibold hover:underline text-left"
+                                    >
+                                        {item.userName}
+                                    </button>
+                                </TableCell>
+                                
+                                {/* Clickable Research Topic */}
+                                <TableCell>
+                                    <button 
+                                        onClick={() => handleOpenTopicDetails(item.researchProfile)}
+                                        className="text-gray-700 font-medium hover:text-[#005596] hover:underline text-left"
+                                    >
+                                        {item.researchProfile?.title || 'N/A'}
+                                    </button>
+                                </TableCell>
+
                                 <TableCell>{new Date(item.submissionDate).toLocaleDateString()}</TableCell>
                                 <TableCell>
                                     <div className="flex items-center gap-2">
                                         <span className={`font-semibold ${statusMap[item.status]?.color}`}>
                                             {statusMap[item.status]?.label}
                                         </span>
-                                        {/* View Comment Icon */}
                                         <button
                                             onClick={() => openViewComments(item.comments)}
                                             className="text-gray-400 hover:text-blue-500"
@@ -168,7 +201,7 @@ const ProposalSubmissions = () => {
                                 </TableCell>
                                 <TableCell>
                                     <div className="flex gap-2 flex-wrap max-w-[300px]">
-                                        <button className="bg-gray-100 text-gray-700 px-3 py-1 rounded text-xs hover:bg-gray-200 transition font-semibold" onClick={() => handleViewPdf(item)}>View</button>
+                                        <button className="bg-gray-100 text-gray-700 px-3 py-1 rounded text-xs hover:bg-gray-200 transition font-semibold" onClick={() => handleViewPdf(item)}>View PDF</button>
 
                                         {item.status === 1 && <Button className="!py-1 !px-2 !text-[10px] !w-auto !bg-blue-500" onClick={() => handleUpdateStatus(item._id, 2)}>Review</Button>}
 
@@ -176,9 +209,9 @@ const ProposalSubmissions = () => {
                                             <Button className="!py-1 !px-2 !text-[10px] !w-auto !bg-green-500" onClick={() => handleUpdateStatus(item._id, 3)}>Accept</Button>
                                         )}
 
-                                        {/* Need Changes Button */}
                                         <Button className="!py-1 !px-2 !text-[10px] !w-auto !bg-orange-500" onClick={() => handleUpdateStatus(item._id, 5)}>Need Changes</Button>
-                                        {(item.status === 1 || item.status === 2 || item.status === 3|| item.status === 5) && (
+
+                                        {(item.status === 1 || item.status === 2 || item.status === 3 || item.status === 5) && (
                                             <Button className="!py-1 !px-2 !text-[10px] !w-auto !bg-red-500" onClick={() => handleUpdateStatus(item._id, 4)}>Reject</Button>
                                         )}
                                     </div>
@@ -188,13 +221,12 @@ const ProposalSubmissions = () => {
                     ) : (
                         <TableRow>
                             <TableCell colSpan="5" className="text-center py-10 text-gray-400">
-                                {loading ? "Loading..." : "No submissions found."}
+                                No submissions found.
                             </TableCell>
                         </TableRow>
                     )}
                 </Table>
 
-                {/* Pagination (kept as original) */}
                 <div className="mt-10 flex justify-center items-center gap-4">
                     <Button className="!w-24 !py-1.5 !bg-[#005596]" disabled={params.page === 1 || loading} onClick={handlePrev}>Prev</Button>
                     <span className="text-sm font-bold text-gray-600">Page {params.page} of {totalPages}</span>
@@ -202,10 +234,13 @@ const ProposalSubmissions = () => {
                 </div>
             </div>
 
-            {/* Modal for PDF */}
+            {/* Modals */}
             <PdfModal isOpen={isPdfModalOpen} onClose={closePdfModal} pdfUrl={pdfUrl} loading={pdfLoading} title={`Proposal - ${viewingResearcher}`} />
+            
+            <ProfileModal isOpen={isProfileModalOpen} onClose={() => setIsProfileModalOpen(false)} profile={selectedProfile} />
+            
+            <SubmissionDetailsModal isOpen={isSubmissionModalOpen} onClose={() => setIsSubmissionModalOpen(false)} submission={selectedSubmission} />
 
-            {/* Modal for adding comments (Reject / Need Changes) */}
             <CommentActionModal
                 isOpen={isCommentModalOpen}
                 onClose={() => setIsCommentModalOpen(false)}
@@ -215,7 +250,6 @@ const ProposalSubmissions = () => {
                 setComments={setTempComments}
             />
 
-            {/* Modal for viewing comments history */}
             <ViewCommentsModal
                 isOpen={isViewModalOpen}
                 onClose={() => setIsViewModalOpen(false)}
