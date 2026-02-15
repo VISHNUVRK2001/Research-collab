@@ -13,7 +13,7 @@ const SubmitProposal = () => {
   const { id } = useParams(); // This is the researchProfileId
   const navigate = useNavigate();
   const { callApi, loading } = useApi();
-  
+
   const [isUpdateMode, setIsUpdateMode] = useState(false);
   const [submissionId, setSubmissionId] = useState(null);
   const [fetchingData, setFetchingData] = useState(true);
@@ -32,7 +32,7 @@ const SubmitProposal = () => {
         setFetchingData(true);
         // Endpoint to get submission by researchProfileId for the logged-in user
         const response = await callApi(`/proposalSubmission/getById/${id}`, 'GET');
-        
+
         if (response) {
           setIsUpdateMode(true);
           setSubmissionId(response._id);
@@ -66,7 +66,6 @@ const SubmitProposal = () => {
       formData.append('proposalSummary', data.proposalSummary);
       formData.append('contributionPlan', data.contributionPlan);
       formData.append('expectedTimeline', data.expectedTimeline);
-      formData.append('researchProfileId', id);
 
       // File is optional during update unless the user wants to replace it
       if (data.proposalFile && data.proposalFile[0]) {
@@ -75,22 +74,26 @@ const SubmitProposal = () => {
 
       if (isUpdateMode) {
         // Update Existing
+        for (const [key, data] of formData.entries()) {
+          console.log(key, data);
+        }
         await callApi(`/proposalSubmission/update/${submissionId}`, 'PUT', formData);
         toast.success("Proposal updated successfully");
       } else {
         // Add New
+        formData.append('researchProfileId', id);
         await callApi('/proposalSubmission/add', 'POST', formData);
         toast.success(messages.api.submitSuccess);
       }
 
-      navigate('/my-submissions');
+      navigate('/my-proposals');
     } catch (err) {
       toast.error(err.message || messages.api.genericError);
     }
   };
 
   const allowedFileType = (value) => {
-    if (!value || value.length === 0) return true; 
+    if (!value || value.length === 0) return true;
     const file = value[0];
     const allowedExtensions = ['pdf', 'doc', 'docx'];
     const fileExtension = file.name.split('.').pop().toLowerCase();
