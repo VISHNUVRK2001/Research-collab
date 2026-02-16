@@ -168,7 +168,7 @@ paths:
           description: Invalid credentials
   /researchAreaProfile/getAll:
     get:
-      summary: Get all research area profiles (with pagination and search)
+      summary: Get all research area profiles (with pagination, search, filter, and sort)
       tags: [ResearchAreaProfile]
       security:
         - bearerAuth: []
@@ -185,6 +185,21 @@ paths:
             default: 5
         - in: query
           name: search
+          allowEmptyValue: true
+          schema:
+            type: string
+            default: ""
+        - in: query
+          name: sortBy
+          description: Sort profiles by date or title
+          schema:
+            type: string
+            enum: [newest, oldest, title-asc, title-desc]
+            default: newest
+        - in: query
+          name: collaborationType
+          required: false
+          description: Filter by the type of collaboration
           allowEmptyValue: true
           schema:
             type: string
@@ -207,7 +222,6 @@ paths:
                     type: integer
                   totalRecords:
                     type: integer
-
   /researchAreaProfile/add:
     post:
       summary: Add a new research area profile (Mentors only)

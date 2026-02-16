@@ -7,9 +7,12 @@ const getAllResearchAreaProfiles = async (req, res) => {
         const page = parseInt(req.query.page) || config.PAGINATION.DEFAULT_PAGE;
         const limit = parseInt(req.query.limit) || config.PAGINATION.DEFAULT_LIMIT;
         const search = req.query.search || "";
+        const sortBy = req.query.sortBy || "newest"; // newest, oldest, title-asc, title-desc
+        const collaborationType = req.query.collaborationType || "";
 
         let searchQuery = { isDeleted: false };
 
+        // Search Logic
         if (search) {
             searchQuery.$or = [
                 { title: { $regex: search, $options: config.SEARCH.REGEX_OPTIONS } },
@@ -19,9 +22,20 @@ const getAllResearchAreaProfiles = async (req, res) => {
             ];
         }
 
+        // Filter Logic
+        if (collaborationType) {
+            searchQuery.collaborationType = collaborationType;
+        }
+
+        // Sort Logic
+        let sortOptions = { createdAt: -1 }; // Default: Newest
+        if (sortBy === "oldest") sortOptions = { createdAt: 1 };
+        if (sortBy === "title-asc") sortOptions = { title: 1 };
+        if (sortBy === "title-desc") sortOptions = { title: -1 };
+
         const profiles = await ResearchAreaProfile.find(searchQuery)
             .populate('mentorId', 'username email')
-            .sort({ createdAt: -1 })
+            .sort(sortOptions)
             .skip((page - 1) * limit)
             .limit(limit);
 
