@@ -1,6 +1,6 @@
 # 🎓 ResearchCollab - Research Proposal & Collaboration Platform
 
-[![Live Demo](https://img.shields.io/badge/Live-Demo-blue?style=for-the-badge&logo=vercel)](https://www.vishnurk.online/#work)
+[![Live Demo](https://img.shields.io/badge/Live-Demo-blue?style=for-the-badge&logo=vercel)]([https://www.vishnurk.online/#work](https://reactapp-chi-pink.vercel.app/login)
 [![Portfolio](https://img.shields.io/badge/Portfolio-vishnurk.online-purple?style=for-the-badge)](https://www.vishnurk.online/#work)
 [![React](https://img.shields.io/badge/React-18.2-61DAFB?style=for-the-badge&logo=react)](https://reactjs.org/)
 [![Node.js](https://img.shields.io/badge/Node.js-Express-green?style=for-the-badge&logo=node.js)](https://nodejs.org/)
@@ -13,7 +13,7 @@ A fullstack collaborative research management system bridging the gap between ac
 ## 🚀 Live Demo & Portfolio
 
 - **Portfolio**: [vishnurk.online/#work](https://www.vishnurk.online/#work)
-- **Live Demo**: *(Add your deployed Vercel link here)*
+- **Live Demo**: *(https://reactapp-chi-pink.vercel.app/login)*
 
 ---
 
