@@ -25,12 +25,16 @@ app.use(express.urlencoded({ extended: true }));
 
 app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerDocument));
 
+// Health check and root endpoints (accessible without OpenAPI validation)
+app.get('/', (req, res) => res.status(200).send('Server Running! Check /api-docs for documentation.'));
+app.get('/health', (req, res) => res.status(200).json({ status: 'ok', timestamp: new Date().toISOString() }));
+
 // OpenAPI Validator Middleware
 app.use(
   OpenApiValidator.middleware({
     apiSpec: './openapi.yaml',
-    // Matches paths starting with /proposalSubmission/ followed by add OR update
-    ignorePaths: /^\/proposalSubmission\/(add|update)/, 
+    // Matches paths starting with /proposalSubmission/ followed by add OR update, or root / and /health
+    ignorePaths: /^\/($|health|api-docs|proposalSubmission\/(add|update))/, 
     validateRequests: true,
     validateResponses: false
   })
@@ -38,8 +42,6 @@ app.use(
 
 // 5. Database & Routes
 mongoose.set('strictQuery', false); 
-
-app.get('/', (req, res) => res.send('Server Running! Check /api-docs for documentation.'));
 
 app.use('/user', userRouter);
 app.use('/auth', authRouter);
