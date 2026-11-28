@@ -62,6 +62,15 @@ const Navbar = () => {
             </>
           )}
 
+          <a
+            href="https://www.vishnurk.online/#work"
+            className="flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded bg-white/10 hover:bg-white/20 text-white transition-colors border border-white/20"
+            title="Go to Vishnu's Portfolio"
+          >
+            <span>Portfolio</span>
+            <span className="text-[11px]">↗</span>
+          </a>
+
           <button
             className="bg-[#ef4444] hover:bg-red-600 px-4 py-1.5 rounded text-white font-semibold text-sm transition-colors"
             onClick={logout}

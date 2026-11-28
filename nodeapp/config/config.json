@@ -16,7 +16,7 @@
       "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
     ],
     "PDF_DISPOSITION": "inline; filename=\"proposal.pdf\"",
-    "FILE_SIZE_LIMIT": "1024 * 1024 * 5"
+    "FILE_SIZE_LIMIT": 5242880
   },
   "SEARCH": {
     "REGEX_OPTIONS": "i"

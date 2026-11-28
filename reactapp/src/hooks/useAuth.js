@@ -52,7 +52,7 @@ const useAuth = () => {
 
     } catch (err) {
       console.log(err);
-      const message = err.response?.data?.message || 'Invalid email or password';
+      const message = err.response?.data?.message || (!err.response ? 'Cannot connect to backend server (http://localhost:8080)' : 'Invalid email or password');
       setError(message);
       toast.error(message);
     }

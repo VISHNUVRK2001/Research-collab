@@ -36,6 +36,8 @@ coverage/
 # REACT / FRONTEND
 ####################################
 # React build
+build/
+reactapp/build/
 
 
 # React env files

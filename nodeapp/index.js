@@ -15,7 +15,7 @@ const connectDB = require('./dbConnect');
 
 
 const app = express();
-const PORT = process.env.EXPRESS_PORT || 8080;
+const PORT = process.env.PORT || process.env.EXPRESS_PORT || 8080;
 
 const swaggerDocument = YAML.load('./openapi.yaml');
 

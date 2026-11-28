@@ -6,22 +6,29 @@ import useAuth from '../hooks/useAuth';
 // UI Components
 import InputField from '../UIComponents/FormComponents/InputField';
 import EyeIcon from '../UIComponents/EyeIcon';
+import DemoCredentialsPopup from '../UIComponents/DemoCredentialsPopup';
 
 const Login = () => {
   const [showPassword, setShowPassword] = useState(false);
-  const { register, handleSubmit, formState: { errors } } = useForm();
+  const { register, handleSubmit, setValue, formState: { errors } } = useForm();
   const { login, getUserRole ,error: authError } = useAuth();
 
-  const navigate = useNavigate()
+  const navigate = useNavigate();
 
   useEffect(() => {
-      const role = getUserRole()
+      const role = getUserRole();
       if(role){
-        navigate('/home')
+        navigate('/home');
       }
-  }, [])
+  }, []);
+
   const onSubmit = async (data) => {
     await login(data.email, data.password);
+  };
+
+  const handleAutoFill = (email, password) => {
+    setValue('email', email, { shouldValidate: true });
+    setValue('password', password, { shouldValidate: true });
   };
 
   // Define the eye icon toggle to pass into the InputField
@@ -107,6 +114,7 @@ const Login = () => {
           </div>
         </div>
       </div>
+      <DemoCredentialsPopup onSelectCredentials={handleAutoFill} />
     </div>
   );
 };
